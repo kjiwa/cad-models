@@ -106,6 +106,29 @@ module finger_scoop(
   }
 }
 
+function sight_slot_flare_curve(indices, side, flare_w, delta_w, flare_h, z_bottom, steps) = [
+  for (i = indices)
+    let(
+      a = (i / steps) * 90,
+      x = (flare_w / 2) - delta_w * sin(a),
+      z = z_bottom + flare_h * (1 - cos(a))
+    )
+    [side * x, -z]
+];
+
+function sight_slot_top_points(is_open_top, slot_w, top_c, top_r, z_end) = is_open_top
+  ? [
+      [slot_w / 2 + top_c, -Tower_Height],
+      [slot_w / 2 + top_c, -(Tower_Height + 5.0)],
+      [-slot_w / 2 - top_c, -(Tower_Height + 5.0)],
+      [-slot_w / 2 - top_c, -Tower_Height],
+      [-slot_w / 2, -(Tower_Height - top_c)]
+    ]
+  : [
+      for (a = [0 : 6 : 180])
+        [top_r * cos(a), -((z_end - top_r) + top_r * sin(a))]
+    ];
+
 // Generates the front vertical sight slot with smooth bellmouth flared opening.
 module sight_slot(
   x_center,
@@ -136,42 +159,15 @@ module sight_slot(
         linear_extrude(height = cut_depth) {
           // Continuous 2D profile (in 2D space, Y corresponds to -Z in 3D):
           // 1. Right curve: tangent to horizontal ceiling at bottom, tangent to vertical slot at top
-          pts_r_curve = [
-            for (i = [0 : steps])
-              let(
-                a = (i / steps) * 90,
-                x = (actual_flare_w / 2) - delta_w * sin(a),
-                z = z_bottom + actual_flare_h * (1 - cos(a))
-              )
-              [x, -z]
-          ];
+          pts_r_curve = sight_slot_flare_curve([0 : steps], 1, actual_flare_w, delta_w, actual_flare_h, z_bottom, steps);
           pts_r_straight = is_open_top
             ? [[slot_w / 2, -(Tower_Height - top_c)]]
             : [[slot_w / 2, -(z_end - top_r)]];
           // 2. Top section: open-top lead-in chamfer or semi-circular arch
-          pts_top = is_open_top
-            ? [
-                [slot_w / 2 + top_c, -Tower_Height],
-                [slot_w / 2 + top_c, -(Tower_Height + 5.0)],
-                [-slot_w / 2 - top_c, -(Tower_Height + 5.0)],
-                [-slot_w / 2 - top_c, -Tower_Height],
-                [-slot_w / 2, -(Tower_Height - top_c)]
-              ]
-            : [
-                for (a = [0 : 6 : 180])
-                  [top_r * cos(a), -((z_end - top_r) + top_r * sin(a))]
-              ];
+          pts_top = sight_slot_top_points(is_open_top, slot_w, top_c, top_r, z_end);
           pts_l_straight = [[-slot_w / 2, -(z_bottom + actual_flare_h)]];
           // 3. Left curve: tangent to vertical slot at top, tangent to horizontal ceiling at bottom
-          pts_l_curve = [
-            for (i = [steps : -1 : 0])
-              let(
-                a = (i / steps) * 90,
-                x = (actual_flare_w / 2) - delta_w * sin(a),
-                z = z_bottom + actual_flare_h * (1 - cos(a))
-              )
-              [-x, -z]
-          ];
+          pts_l_curve = sight_slot_flare_curve([steps : -1 : 0], -1, actual_flare_w, delta_w, actual_flare_h, z_bottom, steps);
           // Extend cut down into exit gate to eliminate zero-thickness boundary facet
           pts_bottom_ext = [
             [-actual_flare_w / 2, -(Floor_Thickness - 1.0)],

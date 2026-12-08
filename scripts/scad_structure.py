@@ -58,11 +58,12 @@ def _match_close(text, open_pos):
 
 
 def _max_brace_depth(text):
+    """Blocks nested inside the module body; the module's own brace counts 0."""
     depth = peak = 0
     for c in text:
         depth += (c == "{") - (c == "}")
         peak = max(peak, depth)
-    return peak
+    return max(peak - 1, 0)
 
 
 def _statement_end(text, start):
@@ -220,7 +221,7 @@ def known_modules(files, root=REPO_ROOT):
 def _module_violations(path, mods):
     for m in mods:
         if m.depth > MAX_DEPTH:
-            yield Violation("depth", path, m.line, f"module {m.name}: brace depth {m.depth} exceeds {MAX_DEPTH}")
+            yield Violation("depth", path, m.line, f"module {m.name}: block depth {m.depth} exceeds {MAX_DEPTH}")
         if m.length > MAX_LENGTH:
             yield Violation("length", path, m.line, f"module {m.name}: {m.length} lines exceeds {MAX_LENGTH}")
         for inner in m.nested:

@@ -203,39 +203,44 @@ include <components/tower_body.scad>
 include <components/dispensing_chute.scad>
 include <components/follower.scad>
 
+module all_slot_cutouts() {
+  for (i = [0 : actual_dispenser_count - 1]) {
+    x_c = ((actual_dispenser_count - 1) / 2 - i) * slot_spacing;
+    slot_cutouts(i, x_c);
+  }
+}
+
+module tower_block_with_slots() {
+  difference() {
+    union() {
+      tower_block_blank();
+      tower_front_shelf();
+    }
+
+    all_slot_cutouts();
+
+    tower_screw_access_holes();
+  }
+}
+
+module dispenser_body_parts() {
+  if (is_visible("backplate")) {
+    color("SlateGray") backplate();
+    component_label("Backplate", [0, -0.5, z_plate_top + 6], [90, 0, 0]);
+  }
+
+  if (Show_Component == "chutes") {
+    color("Crimson") all_slot_cutouts();
+  } else if (is_visible("towers") || is_visible("all")) {
+    color("SteelBlue") tower_block_with_slots();
+  }
+}
+
 // Top-level dispenser body assembly.
 module razor_blade_dispenser_body() {
   union() {
     difference() {
-      union() {
-        if (is_visible("backplate")) {
-          color("SlateGray") backplate();
-          component_label("Backplate", [0, -0.5, z_plate_top + 6], [90, 0, 0]);
-        }
-
-        if (Show_Component == "chutes") {
-          color("Crimson")
-            for (i = [0 : actual_dispenser_count - 1]) {
-              x_c = ((actual_dispenser_count - 1) / 2 - i) * slot_spacing;
-              slot_cutouts(i, x_c);
-            }
-        } else if (is_visible("towers") || is_visible("all")) {
-          color("SteelBlue")
-            difference() {
-              union() {
-                tower_block_blank();
-                tower_front_shelf();
-              }
-
-              for (i = [0 : actual_dispenser_count - 1]) {
-                x_c = ((actual_dispenser_count - 1) / 2 - i) * slot_spacing;
-                slot_cutouts(i, x_c);
-              }
-
-              tower_screw_access_holes();
-            }
-        }
-      }
+      dispenser_body_parts();
 
       // Soften top-left and top-right corners continuously across both backplate and towers
       top_corner_cutter();

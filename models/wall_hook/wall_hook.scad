@@ -269,6 +269,16 @@ module TiltedRootFillet() {
   }
 }
 
+module HookStack() {
+  translate([0, -arm_extra_back, 0]) HookProfile(Arm_Depth + arm_extra_back);
+  translate([0, Arm_Depth, 0]) HookLip();
+  if (Hook_Count > 1) {
+    for (k = [2:Hook_Count]) {
+      translate([0, (k - 1) * (Arm_Depth + Lip_Thickness), 0]) SingleHook();
+    }
+  }
+}
+
 // One grid cell: Hook_Count hooks tilted about the arm's top-back edge. The arm is
 // extended backward and trimmed at the backplate face so the root stays flush at any angle.
 module HookArm() {
@@ -276,15 +286,8 @@ module HookArm() {
     union() {
       translate([0, 0, arm_pivot_z])
         rotate([Arm_Tilt_Angle, 0, 0])
-          translate([0, 0, -arm_pivot_z]) {
-            translate([0, -arm_extra_back, 0]) HookProfile(Arm_Depth + arm_extra_back);
-            translate([0, Arm_Depth, 0]) HookLip();
-            if (Hook_Count > 1) {
-              for (k = [2:Hook_Count]) {
-                translate([0, (k - 1) * (Arm_Depth + Lip_Thickness), 0]) SingleHook();
-              }
-            }
-          }
+          translate([0, 0, -arm_pivot_z])
+            HookStack();
       if (Arm_Tilt_Angle > 0 && Root_Fillet_Radius > 0) TiltedRootFillet();
       else HookRootFillet();
     }

@@ -40,34 +40,38 @@ module gusset_truss_window_2d(h_plate_attach) {
   }
 }
 
+// Places a child 2D profile extruded across X, standing on the backplate face at z_bot.
+module gusset_rib_frame(x, z_bot, thickness) {
+  translate([x, Backplate_Thickness - EPSILON, z_bot])
+    rotate([90, 0, 90])
+      linear_extrude(height = thickness, center = true)
+        children();
+}
+
+module gusset_wedge_core(w, z_bot, h_plate_attach, h_contact, w_contact) {
+  wall_t = 6.5;
+  core_w = w - 2 * wall_t;
+  translate([0, Backplate_Thickness + 2.5, z_bot + 4.0])
+    rotate([90, 0, 90])
+      linear_extrude(height = core_w, center = true)
+        polygon(points = [
+          [0, 0],
+          [0, h_plate_attach - 10.0],
+          [(w_contact - 3.5) * 0.25, h_plate_attach - 10.0],
+          [w_contact - 3.5, h_contact - 8.0],
+          [w_contact - 3.5, 0]
+        ]);
+}
+
 // Generates a full-width continuous monolithic cradle wedge with optional cored cavity.
 module gusset_full_wedge(x_center, w, z_bot, h_plate_attach, h_contact, w_contact, cored) {
   translate([x_center, 0, 0]) {
     difference() {
-      translate([0, Backplate_Thickness - EPSILON, z_bot]) {
-        rotate([90, 0, 90]) {
-          linear_extrude(height = w, center = true) {
-            gusset_rib_profile_2d(h_plate_attach, h_contact, w_contact, "swept");
-          }
-        }
-      }
+      gusset_rib_frame(0, z_bot, w)
+        gusset_rib_profile_2d(h_plate_attach, h_contact, w_contact, "swept");
 
       if (cored) {
-        wall_t = 6.5;
-        core_w = w - 2 * wall_t;
-        translate([0, Backplate_Thickness + 2.5, z_bot + 4.0]) {
-          rotate([90, 0, 90]) {
-            linear_extrude(height = core_w, center = true) {
-              polygon(points = [
-                [0, 0],
-                [0, h_plate_attach - 10.0],
-                [(w_contact - 3.5) * 0.25, h_plate_attach - 10.0],
-                [w_contact - 3.5, h_contact - 8.0],
-                [w_contact - 3.5, 0]
-              ]);
-            }
-          }
-        }
+        gusset_wedge_core(w, z_bot, h_plate_attach, h_contact, w_contact);
       }
     }
   }
@@ -80,21 +84,11 @@ module gusset_buttress_wings(x_center, span, w, z_bot, h_plate_attach, h_contact
     x_outer = x_center + side * (w / 2);
 
     hull() {
-      translate([x_inner, Backplate_Thickness - EPSILON, z_bot]) {
-        rotate([90, 0, 90]) {
-          linear_extrude(height = Gusset_Thickness, center = true) {
-            gusset_rib_profile_2d(h_plate_attach, h_contact, w_contact, "swept");
-          }
-        }
-      }
+      gusset_rib_frame(x_inner, z_bot, Gusset_Thickness)
+        gusset_rib_profile_2d(h_plate_attach, h_contact, w_contact, "swept");
 
-      translate([x_outer - side * (Gusset_Thickness / 2), Backplate_Thickness - EPSILON, z_bot]) {
-        rotate([90, 0, 90]) {
-          linear_extrude(height = Gusset_Thickness, center = true) {
-            gusset_rib_profile_2d(h_plate_attach * 0.90, h_contact * 0.90, w_contact * 0.90, "swept");
-          }
-        }
-      }
+      gusset_rib_frame(x_outer - side * (Gusset_Thickness / 2), z_bot, Gusset_Thickness)
+        gusset_rib_profile_2d(h_plate_attach * 0.90, h_contact * 0.90, w_contact * 0.90, "swept");
     }
   }
 }
@@ -103,16 +97,12 @@ module gusset_buttress_wings(x_center, span, w, z_bot, h_plate_attach, h_contact
 module gusset_rib_pair(x_center, span, z_bot, h_plate_attach, h_contact, w_contact, h_gusset, w_gusset, style) {
   for (side = [-1, 1]) {
     x_rib = x_center + side * (span / 2);
-    translate([x_rib, Backplate_Thickness - EPSILON, z_bot]) {
-      rotate([90, 0, 90]) {
-        linear_extrude(height = Gusset_Thickness, center = true) {
-          difference() {
-            gusset_rib_profile_2d(h_plate_attach, h_contact, w_contact, style);
+    gusset_rib_frame(x_rib, z_bot, Gusset_Thickness) {
+      difference() {
+        gusset_rib_profile_2d(h_plate_attach, h_contact, w_contact, style);
 
-            if (h_gusset > 35 && w_gusset > 9) {
-              gusset_truss_window_2d(h_plate_attach);
-            }
-          }
+        if (h_gusset > 35 && w_gusset > 9) {
+          gusset_truss_window_2d(h_plate_attach);
         }
       }
     }

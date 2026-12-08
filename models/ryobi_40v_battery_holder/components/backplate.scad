@@ -4,6 +4,21 @@
 
 include <pegboard/backplate.scad>
 
+module backplate_outline_2d(width, height, r) {
+  if (r > 0) {
+    hull() {
+      translate([-width / 2, -height / 2])
+        square([width, EPSILON]);
+      translate([-width / 2 + r, height / 2 - r])
+        circle(r = r);
+      translate([width / 2 - r, height / 2 - r])
+        circle(r = r);
+    }
+  } else {
+    square([width, height], center = true);
+  }
+}
+
 // Generates the solid rectangular backplate slab with rounded top corners.
 module backplate_blank(width = total_width, height = backplate_height, thickness = Backplate_Thickness, corner_radius = Backplate_Corner_Radius) {
   z_center = (z_plate_top + z_plate_bottom) / 2;
@@ -12,18 +27,7 @@ module backplate_blank(width = total_width, height = backplate_height, thickness
   translate([0, thickness, z_center]) {
     rotate([90, 0, 0]) {
       linear_extrude(height = thickness) {
-        if (r > 0) {
-          hull() {
-            translate([-width / 2, -height / 2])
-              square([width, EPSILON]);
-            translate([-width / 2 + r, height / 2 - r])
-              circle(r = r);
-            translate([width / 2 - r, height / 2 - r])
-              circle(r = r);
-          }
-        } else {
-          square([width, height], center = true);
-        }
+        backplate_outline_2d(width, height, r);
       }
     }
   }
@@ -38,6 +42,13 @@ module backplate_screw_holes(count = Battery_Count, spacing = slot_spacing, scre
   }
 }
 
+module backplate_relief_window(x_win, z_center, win_w, win_h, thickness) {
+  translate([x_win, -EPSILON, z_center])
+    rotate([-90, 0, 0])
+      linear_extrude(height = thickness + 2 * EPSILON)
+        stadium_cutout_2d(win_w, win_h);
+}
+
 // Generates stadium-shaped weight-relief through-holes between adjacent battery slots.
 module backplate_relief_windows(count = Battery_Count, spacing = slot_spacing, z_center = (z_plate_top + z_plate_bottom) / 2, thickness = Backplate_Thickness, height = backplate_height) {
   if (count > 1) {
@@ -46,13 +57,7 @@ module backplate_relief_windows(count = Battery_Count, spacing = slot_spacing, z
 
     for (i = [0 : count - 2]) {
       x_win = (i + 0.5 - (count - 1) / 2) * spacing;
-      translate([x_win, -EPSILON, z_center]) {
-        rotate([-90, 0, 0]) {
-          linear_extrude(height = thickness + 2 * EPSILON) {
-            stadium_cutout_2d(win_w, win_h);
-          }
-        }
-      }
+      backplate_relief_window(x_win, z_center, win_w, win_h, thickness);
     }
   }
 }

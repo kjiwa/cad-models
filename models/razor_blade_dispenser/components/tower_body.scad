@@ -46,21 +46,25 @@ module tower_front_shelf(
 
     translate([0, back_t, 0]) {
       linear_extrude(height = shelf_h) {
-        if (r > 0) {
-          hull() {
-            translate([-width / 2, 0])
-              square([width, EPSILON]);
-            translate([-width / 2 + r, total_d - r])
-              circle(r = r);
-            translate([width / 2 - r, total_d - r])
-              circle(r = r);
-          }
-        } else {
-          translate([-width / 2, 0])
-            square([width, total_d]);
-        }
+        tower_front_shelf_outline(width, total_d, r);
       }
     }
+  }
+}
+
+module tower_front_shelf_outline(width, total_d, r) {
+  if (r > 0) {
+    hull() {
+      translate([-width / 2, 0])
+        square([width, EPSILON]);
+      translate([-width / 2 + r, total_d - r])
+        circle(r = r);
+      translate([width / 2 - r, total_d - r])
+        circle(r = r);
+    }
+  } else {
+    translate([-width / 2, 0])
+      square([width, total_d]);
   }
 }
 
@@ -88,6 +92,23 @@ module tower_top_funnel(
   }
 }
 
+module tower_deboss_flank_text(x_flank, y_front, z_flank, label_text, size, deboss_d) {
+  translate([x_flank, y_front + EPSILON, z_flank])
+    rotate([90, 0, 0])
+      mirror([1, 0, 0])
+        rotate([0, 0, -90])
+          linear_extrude(height = deboss_d + 2 * EPSILON)
+            text(label_text, size = size, font = "Liberation Sans:style=Bold", halign = "center", valign = "center");
+}
+
+module tower_deboss_centered_text(x_center, y_front, z_pos, label_text, size, deboss_d) {
+  translate([x_center, y_front + EPSILON, z_pos])
+    rotate([90, 0, 0])
+      mirror([1, 0, 0])
+        linear_extrude(height = deboss_d + 2 * EPSILON)
+          text(label_text, size = size, font = "Liberation Sans:style=Bold", halign = "center", valign = "center");
+}
+
 // Generates debossed identification text on the front face.
 module tower_debossed_text(
   x_center,
@@ -105,27 +126,9 @@ module tower_debossed_text(
     z_flank = Tower_Height - 18.0;
     actual_sz = min(text_sz, 3.2);
 
-    translate([x_flank, y_front + EPSILON, z_flank]) {
-      rotate([90, 0, 0]) {
-        mirror([1, 0, 0]) {
-          rotate([0, 0, -90]) {
-            linear_extrude(height = deboss_d + 2 * EPSILON) {
-              text(label_text, size = actual_sz, font = "Liberation Sans:style=Bold", halign = "center", valign = "center");
-            }
-          }
-        }
-      }
-    }
+    tower_deboss_flank_text(x_flank, y_front, z_flank, label_text, actual_sz, deboss_d);
   } else {
-    translate([x_center, y_front + EPSILON, z_pos]) {
-      rotate([90, 0, 0]) {
-        mirror([1, 0, 0]) {
-          linear_extrude(height = deboss_d + 2 * EPSILON) {
-            text(label_text, size = text_sz, font = "Liberation Sans:style=Bold", halign = "center", valign = "center");
-          }
-        }
-      }
-    }
+    tower_deboss_centered_text(x_center, y_front, z_pos, label_text, text_sz, deboss_d);
   }
 }
 

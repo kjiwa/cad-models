@@ -21,11 +21,11 @@ class ModuleParserTest(unittest.TestCase):
     def test_depth_and_length(self):
         text = "module a() {\n  if (x) {\n    for (i = [0:1]) {\n      cube(1);\n    }\n  }\n}\n"
         (a,) = _modules(text)
-        self.assertEqual((a.name, a.line, a.length, a.depth), ("a", 1, 7, 3))
+        self.assertEqual((a.name, a.line, a.length, a.depth), ("a", 1, 7, 2))
 
     def test_later_module_line(self):
         (_, b) = _modules("module a() { }\n\nmodule b(p = [1, 2]) {\n  cube(1);\n}\n")
-        self.assertEqual((b.name, b.line, b.length, b.depth), ("b", 3, 3, 1))
+        self.assertEqual((b.name, b.line, b.length, b.depth), ("b", 3, 3, 0))
 
     def test_nested_module(self):
         outer, inner = _modules("module outer() {\n  module inner() { cube(1); }\n  inner();\n}\n")
@@ -35,7 +35,7 @@ class ModuleParserTest(unittest.TestCase):
     def test_braces_in_comments_and_strings_ignored(self):
         text = 'module a() {\n  // { { {\n  /* { {\n } */\n  echo("}{{{");\n}\n'
         (a,) = _modules(text)
-        self.assertEqual((a.length, a.depth), (6, 1))
+        self.assertEqual((a.length, a.depth), (6, 0))
 
     def test_module_keyword_in_comment_ignored(self):
         self.assertEqual(_modules("// module fake() {}\n/* module fake2() {} */\n"), [])
@@ -99,7 +99,7 @@ class RepoStructureTest(unittest.TestCase):
         self.assertEqual(offenders, [], f"{len(offenders)} {what}:\n" + "\n".join(offenders))
 
     def test_brace_depth(self):
-        self._assert_none("depth", f"modules deeper than {scad_structure.MAX_DEPTH} braces")
+        self._assert_none("depth", f"modules with blocks nested deeper than {scad_structure.MAX_DEPTH}")
 
     def test_module_length(self):
         self._assert_none("length", f"modules longer than {scad_structure.MAX_LENGTH} lines")
