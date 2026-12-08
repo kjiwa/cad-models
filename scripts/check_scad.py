@@ -6,7 +6,6 @@ stderr is scanned rather than trusting the exit code.
 """
 
 import argparse
-import json
 import os
 import subprocess
 import sys
@@ -14,6 +13,7 @@ import sys
 sys.path.insert(0, os.path.dirname(__file__))
 
 from build_presets import slugify  # noqa: E402
+from customizer import preset_names  # noqa: E402
 
 NOISE_PREFIXES = ("WARNING", "ERROR", "EXPORT-WARNING")
 
@@ -26,13 +26,6 @@ def evaluate(openscad, scad, out_path, preset_args):
         print("\n".join(noise or result.stderr.splitlines()[-10:]), file=sys.stderr)
         return False
     return True
-
-
-def preset_names(json_path):
-    if not os.path.exists(json_path):
-        return []
-    with open(json_path, "r", encoding="utf-8") as f:
-        return [name for name in json.load(f).get("parameterSets", {}) if name]
 
 
 def main():

@@ -80,6 +80,16 @@ class BuildPresetsTestCase(unittest.TestCase):
 
         self.assertNotEqual(result.returncode, 0)
 
+    def test_parameter_sets_not_an_object_exits_nonzero(self):
+        json_path = self._write_json('{"parameterSets": ["Small"]}')
+        build_dir = os.path.join(self.tmpdir.name, "build")
+
+        result = self._run(json_path, build_dir)
+
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn(json_path, result.stderr)
+        self.assertNotIn("Traceback", result.stderr)
+
     def test_slug_collision_exits_nonzero(self):
         json_path = self._write_json(
             json.dumps(

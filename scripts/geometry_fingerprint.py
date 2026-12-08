@@ -17,19 +17,19 @@ import tempfile
 from openscad_backend import detect_backend_flag
 
 
-def read_stl_triangles(path):
-    with open(path, "rb") as f:
-        data = f.read()
-    if data[:5] == b"solid" and b"facet" in data[:1024]:
-        tris, cur = [], []
-        for line in data.decode("ascii", "replace").splitlines():
-            parts = line.split()
-            if parts and parts[0] == "vertex":
-                cur.append(tuple(float(x) for x in parts[1:4]))
-                if len(cur) == 3:
-                    tris.append(tuple(cur))
-                    cur = []
-        return tris
+def _read_ascii_stl(data):
+    tris, cur = [], []
+    for line in data.decode("ascii", "replace").splitlines():
+        parts = line.split()
+        if parts and parts[0] == "vertex":
+            cur.append(tuple(float(x) for x in parts[1:4]))
+            if len(cur) == 3:
+                tris.append(tuple(cur))
+                cur = []
+    return tris
+
+
+def _read_binary_stl(data):
     n = struct.unpack_from("<I", data, 80)[0]
     tris = []
     for i in range(n):
@@ -37,6 +37,13 @@ def read_stl_triangles(path):
         tris.append((v[3:6], v[6:9], v[9:12]))
     return tris
 
+
+def read_stl_triangles(path):
+    with open(path, "rb") as f:
+        data = f.read()
+    if data[:5] == b"solid" and b"facet" in data[:1024]:
+        return _read_ascii_stl(data)
+    return _read_binary_stl(data)
 
 
 # Fixed fractions of the part's own Z extent to sample cross-sectional area at.
@@ -63,32 +70,42 @@ def _section_area(tris, z):
     return abs(area)
 
 
-def fingerprint(tris):
+def _volume(tris):
     vol = 0.0
-    lo = [float("inf")] * 3
-    hi = [float("-inf")] * 3
     for a, b, c in tris:
         vol += (
             a[0] * (b[1] * c[2] - b[2] * c[1])
             - a[1] * (b[0] * c[2] - b[2] * c[0])
             + a[2] * (b[0] * c[1] - b[1] * c[0])
         ) / 6
-        for p in (a, b, c):
+    return vol
+
+
+def _bbox(tris):
+    lo = [float("inf")] * 3
+    hi = [float("-inf")] * 3
+    for tri in tris:
+        for p in tri:
             for i in range(3):
                 lo[i] = min(lo[i], p[i])
                 hi[i] = max(hi[i], p[i])
+    return lo, hi
 
-    z_lo, z_hi = lo[2], hi[2]
-    sections = [
+
+def _sections(tris, z_lo, z_hi):
+    return [
         round(_section_area(tris, z_lo + f * (z_hi - z_lo)), 1)
         for f in SECTION_Z_FRACTIONS
     ]
 
+
+def fingerprint(tris):
+    lo, hi = _bbox(tris)
     return {
         "triangles": len(tris),
-        "volume_mm3": round(abs(vol), 1),
+        "volume_mm3": round(abs(_volume(tris)), 1),
         "bbox_size_mm": [round(hi[i] - lo[i], 2) for i in range(3)],
-        "section_areas_mm2": sections,
+        "section_areas_mm2": _sections(tris, lo[2], hi[2]),
     }
 
 
