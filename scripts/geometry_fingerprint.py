@@ -46,7 +46,6 @@ def read_stl_triangles(path):
     return _read_binary_stl(data)
 
 
-
 # Fixed fractions of the part's own Z extent to sample cross-sectional area at.
 # Total volume and bbox are both blind to a feature (e.g. a peg) sliding to a
 # different height within an otherwise-unchanged part; a Z-sliced area profile

@@ -25,10 +25,10 @@ class CheckScadTestCase(unittest.TestCase):
             f.write(FAKE_OPENSCAD)
         os.chmod(self.fake, 0o755)
 
-    def run_check(self, openscad):
+    def run_check(self, openscad, presets=None):
         json_path = os.path.join(self.tmpdir.name, "model.json")
         with open(json_path, "w", encoding="utf-8") as f:
-            json.dump({"parameterSets": {"Small": {}}}, f)
+            json.dump(presets or {"parameterSets": {"Small": {}}}, f)
         return subprocess.run(
             [sys.executable, SCRIPT, "--model", "model", "--scad", "model.scad", "--json", json_path,
              "--build-dir", os.path.join(self.tmpdir.name, "build"), "--openscad", openscad],
@@ -43,6 +43,11 @@ class CheckScadTestCase(unittest.TestCase):
     def test_clean_run_passes(self):
         result = self.run_check("true")
         self.assertEqual(result.returncode, 0, result.stderr)
+
+    def test_preset_file_without_parameter_sets_fails(self):
+        result = self.run_check("true", presets={"parameterSets": None})
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("model.json", result.stderr)
 
 
 if __name__ == "__main__":

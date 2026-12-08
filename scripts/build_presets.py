@@ -43,8 +43,8 @@ def _parse_args() -> argparse.Namespace:
 def _load_preset_names(json_path: str) -> list:
     try:
         return preset_names(json_path)
-    except Exception as err:
-        print(f"Error: could not parse {json_path}: {err}", file=sys.stderr)
+    except (OSError, ValueError) as err:
+        print(f"Error: {err}", file=sys.stderr)
         sys.exit(1)
 
 
