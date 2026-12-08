@@ -48,6 +48,7 @@ Screw_Head_Recess = 1.25;
 $fn = 128;
 
 epsilon = 0.01;
+min_wall = 1;
 head_radius = Screw_Head_Diameter / 2;
 cone_height = (Screw_Head_Diameter - Screw_Hole_Diameter) / 2;
 screw_positions = [
@@ -57,19 +58,23 @@ screw_positions = [
   [Far_Screw_Spacing / 2, Far_Screw_Distance],
 ];
 nearest_head_edge = min([for (p = screw_positions) norm(p)]) - head_radius;
+farthest_head_edge = max([for (p = screw_positions) norm(p)]) + head_radius;
+edge_margin = Edge_Chamfer + min_wall;
 
-assert(Opening_Diameter / 2 + 2 <= nearest_head_edge, "Opening_Diameter leaves less than 2 mm before the nearest screw head");
+assert(Opening_Diameter / 2 + min_wall <= nearest_head_edge, "Opening_Diameter leaves less than 1 mm before the nearest screw head");
 assert(Screw_Head_Diameter > Screw_Hole_Diameter, "Screw_Head_Diameter must be greater than Screw_Hole_Diameter");
+assert(Screw_Head_Recess >= 0, "Screw_Head_Recess must not be negative");
 assert(Screw_Head_Recess + cone_height < Plate_Thickness, "Screw_Head_Recess plus the countersink must be less than Plate_Thickness");
+assert(Edge_Chamfer >= 0, "Edge_Chamfer must not be negative");
 assert(2 * Edge_Chamfer < Plate_Thickness, "Edge_Chamfer is too large for Plate_Thickness");
-assert(max([for (p = screw_positions) norm(p)]) + head_radius <= Plate_Diameter / 2, "Screw heads must lie inside Plate_Diameter");
-assert(Flat_Distance == 0 || Near_Screw_Distance + head_radius <= Flat_Distance, "Near screw heads must lie inside the flat");
+assert(farthest_head_edge + edge_margin <= Plate_Diameter / 2, "Screw heads must lie at least 1 mm inside Plate_Diameter and its chamfer");
+assert(Flat_Distance == 0 || Near_Screw_Distance + head_radius + edge_margin <= Flat_Distance, "Near screw heads must lie at least 1 mm inside the flat and its chamfer");
 
 module Outline() {
   intersection() {
     circle(d = Plate_Diameter);
     if (Flat_Distance > 0) {
-      translate([-Plate_Diameter / 2, -Flat_Distance]) square([Plate_Diameter, Plate_Diameter]);
+      translate([-Plate_Diameter / 2, -Flat_Distance]) square([Plate_Diameter, Flat_Distance + Plate_Diameter / 2]);
     }
   }
 }

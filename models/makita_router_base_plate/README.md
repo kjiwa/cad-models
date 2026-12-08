@@ -6,7 +6,7 @@ A 3D-printable replacement base plate for a Makita trim router (RT0700C, RT0701C
 
 - The bit axis is at the plate center and the flat edge sits `Flat_Distance` from it, as on the stock plate.
 - Four countersunk M4 screw holes match the stock hole pattern, each with a short straight recess before the 90 degree countersink.
-- `Opening_Diameter` sets the bit opening; the build refuses an opening that comes within 2 mm of a screw head.
+- `Opening_Diameter` sets the bit opening; the build refuses an opening that comes within 1 mm of a screw head.
 - Top and bottom outer edges are chamfered.
 
 <!-- BEGIN GENERATED -->
@@ -47,7 +47,7 @@ A 3D-printable replacement base plate for a Makita trim router (RT0700C, RT0701C
 - **Material**: PETG; the plate sits against the router base and takes screw clamp load.
 - **Orientation**: Workpiece face on the bed, no supports required.
 - **Screws**: The stock M4x10 countersunk screws fit at the default 6 mm thickness; check the screw length again if you change `Plate_Thickness`.
-- **Opening**: The base bore behind the plate is 36 mm on a stock router, which is what limits the bit. The default 37 mm opening sits 1 mm outside it, so the printed edge is never the surface nearest the bit even when the hole prints 0.1 to 0.3 mm small. A narrower opening gives small bits more support; keep it at least the bit diameter plus 3 mm.
+- **Opening**: The bore in the router base, not the plate, limits the bit. The default opening sits just outside that bore, so the printed edge is never the surface nearest the bit even when the hole prints 0.1 to 0.3 mm small. A narrower opening gives small bits more support.
 - **Templet guides**: A templet guide clamps between the base and the plate. An opening wider than the guide's flange no longer clamps the guide.
 - **Measurements**: The defaults were measured on a stock Makita 454842-8 base protector, shared by the RT0700C, RT0701C and XTR01Z, except `Edge_Chamfer` and `Screw_Head_Recess`, which come from a third-party model of the stock plate.
 
