@@ -26,7 +26,7 @@ $(foreach target,$(FANOUT_TARGETS),$(eval $(call fanout,$(target))))
 
 dist: all bundle
 	@mkdir -p dist
-	@find $(wildcard $(addsuffix /build,$(PROJECTS))) -maxdepth 1 -type f \( -name "*.stl" -o -name "*.3mf" -o -name "*.png" \) -exec cp -f {} dist/ \;
+	@find $(addsuffix /build,$(PROJECTS)) -maxdepth 1 -type f \( -name "*.stl" -o -name "*.3mf" -o -name "*.png" \) -exec cp -f {} dist/ \;
 	@echo "==> Packaged distribution artifacts in dist/:"
 	@ls -la dist
 

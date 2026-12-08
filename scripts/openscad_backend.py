@@ -5,10 +5,14 @@ import subprocess
 import sys
 
 
-def detect_backend_flag(openscad="openscad"):
+def detect_backend_flag(*command):
+    """command is the OpenSCAD invocation, one word per argument; it defaults to openscad."""
     # Older OpenSCAD builds (e.g. the apt package on Ubuntu) support neither --backend
     # nor --enable=manifold, so probe --help rather than assuming Manifold.
-    result = subprocess.run([openscad, "--help"], capture_output=True, text=True)
+    try:
+        result = subprocess.run([*(command or ("openscad",)), "--help"], capture_output=True, text=True)
+    except OSError:
+        return []
     help_text = result.stdout + result.stderr
     if "--backend" in help_text:
         return ["--backend=Manifold"]
@@ -18,4 +22,4 @@ def detect_backend_flag(openscad="openscad"):
 
 
 if __name__ == "__main__":
-    print(" ".join(detect_backend_flag(*sys.argv[1:2])))
+    print(" ".join(detect_backend_flag(*sys.argv[1:])))

@@ -16,7 +16,7 @@ _target_dir() {
 _link_library() {
   _ll_name="${1##*/}"
   _ll_link="$2/$_ll_name"
-  if [ -e "$_ll_link" ]; then
+  if [ -e "$_ll_link" ] || [ -L "$_ll_link" ]; then
     printf '%s already exists in %s\n' "$_ll_name" "$2"
   else
     ln -s "$1" "$_ll_link"

@@ -22,7 +22,7 @@ _extract_appimage() {
   mkdir -p "$INSTALL_DIR"
   (cd "$INSTALL_DIR" && "$OLDPWD/$APPIMAGE" --appimage-extract >/dev/null)
   rm "$APPIMAGE"
-  cp "$SCRIPT_DIR/openscad" "$INSTALL_DIR/openscad"
+  cp "$SCRIPT_DIR/openscad.sh" "$INSTALL_DIR/openscad"
 }
 
 main() {
