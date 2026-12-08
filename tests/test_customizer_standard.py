@@ -81,30 +81,35 @@ def _title_case(label):
     return all(w[:1].isupper() or not w[:1].isalpha() or (i and w in MINOR_WORDS) for i, w in enumerate(words))
 
 
+def _argument_has_comma(text, start):
+    """Whether the call whose "(" ends at `start` has a top-level comma, i.e. a message."""
+    depth, i, in_str, comma = 1, start, False, False
+    while i < len(text) and depth:
+        c = text[i]
+        if in_str:
+            if c == "\\":
+                i += 1
+            elif c == '"':
+                in_str = False
+        elif c == '"':
+            in_str = True
+        elif c in "([{":
+            depth += 1
+        elif c in ")]}":
+            depth -= 1
+        elif c == "," and depth == 1:
+            comma = True
+        i += 1
+    return comma
+
+
 def _assert_calls(text):
     """Yield (line, has_message) for each assert( call in OpenSCAD source."""
     for m in re.finditer(r"\bassert\s*\(", text):
         line_start = text.rfind("\n", 0, m.start()) + 1
         if "//" in text[line_start:m.start()]:
             continue
-        depth, i, in_str, comma = 1, m.end(), False, False
-        while i < len(text) and depth:
-            c = text[i]
-            if in_str:
-                if c == "\\":
-                    i += 1
-                elif c == '"':
-                    in_str = False
-            elif c == '"':
-                in_str = True
-            elif c in "([{":
-                depth += 1
-            elif c in ")]}":
-                depth -= 1
-            elif c == "," and depth == 1:
-                comma = True
-            i += 1
-        yield text.count("\n", 0, m.start()) + 1, comma
+        yield text.count("\n", 0, m.start()) + 1, _argument_has_comma(text, m.end())
 
 
 class CustomizerStandardTestCase(unittest.TestCase):

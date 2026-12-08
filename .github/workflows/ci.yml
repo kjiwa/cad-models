@@ -33,6 +33,9 @@ jobs:
       - name: Lint shell scripts
         run: shellcheck -s sh -x scripts/*.sh .github/actions/setup-openscad/*.sh
 
+      - name: Lint Python
+        run: uvx ruff==0.17.6 check scripts tests
+
       - name: Run unit tests
         env:
           OPENSCADPATH: ${{ github.workspace }}/lib

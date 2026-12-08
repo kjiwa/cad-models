@@ -1,16 +1,16 @@
+#!/usr/bin/env python3
 """Generate the Parameters and Presets sections of each model README from its Customizer block.
 
 Usage: readme_params.py [--check] <model>...
 """
 
-import json
 import os
 import re
 import sys
 
 sys.path.insert(0, os.path.dirname(__file__))
 
-from customizer import parse  # noqa: E402
+from customizer import parse, preset_names  # noqa: E402
 
 BEGIN = "<!-- BEGIN GENERATED -->"
 END = "<!-- END GENERATED -->"
@@ -47,11 +47,9 @@ def _parameters(groups):
 
 
 def _presets(model_dir, model):
-    path = os.path.join(model_dir, model + ".json")
-    if not os.path.exists(path):
+    names = preset_names(os.path.join(model_dir, model + ".json"))
+    if not names:
         return ""
-    with open(path, encoding="utf-8") as f:
-        names = list(json.load(f)["parameterSets"])
     return "## Presets\n\n" + "\n".join(f"- `{n}`" for n in names)
 
 

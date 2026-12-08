@@ -2,12 +2,15 @@
 """Build OpenSCAD presets defined in a JSON parameter file."""
 
 import argparse
-import json
 import os
 import re
 import shlex
 import subprocess
 import sys
+
+sys.path.insert(0, os.path.dirname(__file__))
+
+from customizer import preset_names  # noqa: E402
 
 
 def slugify(name: str) -> str:
@@ -15,13 +18,16 @@ def slugify(name: str) -> str:
     return slug or "preset"
 
 
-def main() -> None:
-    if "OPENSCADPATH" not in os.environ:
-        repo_root = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
-        lib_dir = os.path.join(repo_root, "lib")
-        if os.path.isdir(lib_dir):
-            os.environ["OPENSCADPATH"] = lib_dir
+def _default_openscadpath() -> None:
+    if "OPENSCADPATH" in os.environ:
+        return
+    repo_root = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+    lib_dir = os.path.join(repo_root, "lib")
+    if os.path.isdir(lib_dir):
+        os.environ["OPENSCADPATH"] = lib_dir
 
+
+def _parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="Build OpenSCAD presets")
     parser.add_argument("--model", required=True, help="Model name")
     parser.add_argument("--scad", required=True, help="Path to .scad file")
@@ -31,65 +37,60 @@ def main() -> None:
     parser.add_argument("--openscad-flags", default="--render", help="OpenSCAD render flags")
     parser.add_argument("--render-flags", default="", help="OpenSCAD preview render flags")
     parser.add_argument("--target", choices=["all", "stl", "3mf", "preview"], default="all")
+    return parser.parse_args()
 
-    args = parser.parse_args()
 
-    if not os.path.exists(args.json):
-        return
-
+def _load_preset_names(json_path: str) -> list:
     try:
-        with open(args.json, "r", encoding="utf-8") as f:
-            data = json.load(f)
+        return preset_names(json_path)
     except Exception as err:
-        print(f"Error: could not parse {args.json}: {err}", file=sys.stderr)
+        print(f"Error: could not parse {json_path}: {err}", file=sys.stderr)
         sys.exit(1)
 
-    parameter_sets = data.get("parameterSets")
-    if not isinstance(parameter_sets, dict) or not parameter_sets:
-        return
 
-    preset_names = [name for name in parameter_sets.keys() if name]
-    slugs_by_name = {name: slugify(name) for name in preset_names}
-    seen_names_by_slug = {}
-    for name, slug in slugs_by_name.items():
-        seen_names_by_slug.setdefault(slug, []).append(name)
-    collisions = {
-        slug: names for slug, names in seen_names_by_slug.items() if len(names) > 1
-    }
+def _check_collisions(names: list) -> None:
+    names_by_slug = {}
+    for name in names:
+        names_by_slug.setdefault(slugify(name), []).append(name)
+    collisions = {slug: group for slug, group in names_by_slug.items() if len(group) > 1}
+    for slug, group in collisions.items():
+        print(f"Error: preset names {group!r} collide on slug '{slug}'", file=sys.stderr)
     if collisions:
-        for slug, names in collisions.items():
-            print(
-                f"Error: preset names {names!r} collide on slug '{slug}'",
-                file=sys.stderr,
-            )
         sys.exit(1)
+
+
+def _outputs(args: argparse.Namespace) -> list:
+    """(target, label, file suffix, openscad flags) per output, in build order."""
+    openscad_flags = shlex.split(args.openscad_flags)
+    render_flags = shlex.split(args.render_flags) + ["--render"]
+    return [
+        ("stl", "STL", ".stl", openscad_flags),
+        ("3mf", "3MF", ".3mf", openscad_flags),
+        ("preview", "preview", "_preview.png", render_flags),
+    ]
+
+
+def _build(args: argparse.Namespace, name: str, label: str, suffix: str, flags: list) -> None:
+    out_path = os.path.join(args.build_dir, f"{args.model}_{slugify(name)}{suffix}")
+    print(f"==> Building preset {label} [{name}] -> {out_path}")
+    cmd = [args.openscad] + flags + ["-p", args.json, "-P", name, "-o", out_path, args.scad]
+    subprocess.run(cmd, check=True)
+
+
+def main() -> None:
+    _default_openscadpath()
+    args = _parse_args()
+    names = _load_preset_names(args.json)
+    if not names:
+        return
+    _check_collisions(names)
 
     os.makedirs(args.build_dir, exist_ok=True)
-
-    openscad_flags = shlex.split(args.openscad_flags)
-    render_flags = shlex.split(args.render_flags)
-
-    for preset_name in preset_names:
-        slug = slugs_by_name[preset_name]
-        preset_args = ["-p", args.json, "-P", preset_name]
-
-        if args.target in ("all", "stl"):
-            out_path = os.path.join(args.build_dir, f"{args.model}_{slug}.stl")
-            print(f"==> Building preset STL [{preset_name}] -> {out_path}")
-            cmd = [args.openscad] + openscad_flags + preset_args + ["-o", out_path, args.scad]
-            subprocess.run(cmd, check=True)
-
-        if args.target in ("all", "3mf"):
-            out_path = os.path.join(args.build_dir, f"{args.model}_{slug}.3mf")
-            print(f"==> Building preset 3MF [{preset_name}] -> {out_path}")
-            cmd = [args.openscad] + openscad_flags + preset_args + ["-o", out_path, args.scad]
-            subprocess.run(cmd, check=True)
-
-        if args.target in ("all", "preview"):
-            out_path = os.path.join(args.build_dir, f"{args.model}_{slug}_preview.png")
-            print(f"==> Building preset preview [{preset_name}] -> {out_path}")
-            cmd = [args.openscad] + render_flags + ["--render"] + preset_args + ["-o", out_path, args.scad]
-            subprocess.run(cmd, check=True)
+    outputs = _outputs(args)
+    for name in names:
+        for target, label, suffix, flags in outputs:
+            if args.target in ("all", target):
+                _build(args, name, label, suffix, flags)
 
 
 if __name__ == "__main__":

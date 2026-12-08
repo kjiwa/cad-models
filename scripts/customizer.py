@@ -1,5 +1,7 @@
 """Parse the OpenSCAD Customizer parameters declared in a model's main file."""
 
+import json
+import os
 import re
 from dataclasses import dataclass, field
 
@@ -63,3 +65,14 @@ def parse(path):
                 Param(d["name"], d["value"].strip(), _description(lines, i), _annotation(d["tail"]), i + 1)
             )
     return groups
+
+
+def preset_names(json_path):
+    """Non-empty preset names of `json_path` in file order; empty if the file is absent."""
+    if not os.path.exists(json_path):
+        return []
+    with open(json_path, encoding="utf-8") as f:
+        parameter_sets = json.load(f).get("parameterSets")
+    if not isinstance(parameter_sets, dict):
+        return []
+    return [name for name in parameter_sets if name]
