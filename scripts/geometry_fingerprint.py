@@ -14,6 +14,8 @@ import subprocess
 import sys
 import tempfile
 
+from openscad_backend import detect_backend_flag
+
 
 def read_stl_triangles(path):
     with open(path, "rb") as f:
@@ -88,19 +90,6 @@ def fingerprint(tris):
         "bbox_size_mm": [round(hi[i] - lo[i], 2) for i in range(3)],
         "section_areas_mm2": sections,
     }
-
-
-def detect_backend_flag(openscad="openscad"):
-    # Mirrors common.mk's OPENSCAD_BACKEND detection: older OpenSCAD builds
-    # (e.g. the apt package on Ubuntu) support neither --backend
-    # nor --enable=manifold, so probe --help rather than assuming Manifold.
-    result = subprocess.run([openscad, "--help"], capture_output=True, text=True)
-    help_text = result.stdout + result.stderr
-    if "--backend" in help_text:
-        return ["--backend=Manifold"]
-    if "manifold" in help_text:
-        return ["--enable=manifold"]
-    return []
 
 
 def render_triangles(scad_path, params, openscad="openscad", openscadpath=None):
