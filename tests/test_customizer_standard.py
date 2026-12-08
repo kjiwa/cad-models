@@ -16,6 +16,7 @@ MODEL_NOUNS = {
     "entryway_table": "Entryway",
     "keyhole_router_template": "Keyhole",
     "makita_hose_adapter": "Makita",
+    "makita_router_base_plate": "Makita",
     "razor_blade_dispenser": "Razor",
     "ryobi_40v_battery_holder": "Ryobi",
     "shotgun_mini_shell_adapter": "Shotgun",
