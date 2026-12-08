@@ -67,4 +67,8 @@ module Chamfered() {
   }
 }
 
-rotate_extrude() Chamfered() Profile();
+module BladeSpacer() {
+  rotate_extrude() Chamfered() Profile();
+}
+
+BladeSpacer();

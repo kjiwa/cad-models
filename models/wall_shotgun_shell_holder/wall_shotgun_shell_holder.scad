@@ -77,9 +77,6 @@ $fn = 128;
 
 assert(Columns >= 1, "Columns must be at least 1");
 assert(Rows >= 1, "Rows must be at least 1");
-assert(Hole_Columns >= 0, "Hole_Columns must not be negative");
-assert(Hole_Columns == floor(Hole_Columns), "Hole_Columns must be an integer");
-assert(Hole_Columns <= 10, "Hole_Columns must be at most 10");
 assert(Shell_Diameter > 0, "Shell_Diameter must be greater than 0");
 assert(Rim_Diameter > Shell_Diameter, "Rim_Diameter must be greater than Shell_Diameter");
 assert(Rim_Thickness > 0, "Rim_Thickness must be greater than 0");

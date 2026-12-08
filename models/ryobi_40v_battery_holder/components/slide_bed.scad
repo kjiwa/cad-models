@@ -18,7 +18,6 @@ module slide_bed_outline_2d(width, length, r) {
   }
 }
 
-// Generates the solid backing bed plate with rounded top corners.
 module slide_bed_blank(width = Bed_Width, length = Rail_Length, thickness = Bed_Thickness, corner_radius = Bed_Corner_Radius) {
   r = min(corner_radius, width / 4);
 
@@ -59,7 +58,6 @@ module slide_bed_friction_relief(length = Rail_Length, thickness = Bed_Thickness
   }
 }
 
-// Generates debossed model text cutter in the relief pocket.
 module slide_bed_debossed_text(text_str = "40V", length = Rail_Length, thickness = Bed_Thickness) {
   relief_d = 1.5;
   relief_z_end = length - 8.0;
@@ -75,7 +73,6 @@ module slide_bed_debossed_text(text_str = "40V", length = Rail_Length, thickness
   }
 }
 
-// Orchestrates the slide bed plate minus friction relief channel and debossed text.
 module slide_bed() {
   difference() {
     slide_bed_blank();

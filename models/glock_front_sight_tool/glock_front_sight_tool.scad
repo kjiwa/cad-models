@@ -83,8 +83,12 @@ module SightSlot() {
       ]);
 }
 
-difference() {
-  Body();
-  Cavity();
-  SightSlot();
+module SightTool() {
+  difference() {
+    Body();
+    Cavity();
+    SightSlot();
+  }
 }
+
+SightTool();

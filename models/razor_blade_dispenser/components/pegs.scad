@@ -4,7 +4,6 @@
 
 include <pegboard/pegs.scad>
 
-// Generates stabilizing pins at a single column position according to the selected pattern.
 module lower_pins_at_pos(x_pos) {
   for (k = pegboard_pin_rows(Stabilizing_Pin_Pattern, max(lowest_peg_k, 1))) {
     translate([x_pos, 0, z_top_peg - k * Hole_Spacing])
@@ -28,14 +27,12 @@ module slot_pegs_column(x_pos, max_x) {
   }
 }
 
-// Generates all pegboard hooks and pins across columns for a single dispenser slot.
 module slot_pegs(x_center, max_x) {
   for (k = [-(Slot_Spacing_Count - 1) / 2 : (Slot_Spacing_Count - 1) / 2]) {
     slot_pegs_column(x_center + k * Hole_Spacing, max_x);
   }
 }
 
-// Orchestrates mounting hooks and pins across all slots and positions inspection labels.
 module mounting_pegs() {
   if (Include_Pegs) {
     max_x_peg = total_width / 2 - Pin_Diameter / 2 - 1.0;

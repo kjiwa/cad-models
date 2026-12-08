@@ -25,13 +25,6 @@ Parametric, 3D-printable OpenSCAD models, each in its own directory under `model
 - `models/miter_clamp_spacer` — corner spacer for clamping mitered frames
 - `models/motorcycle_mirror_extension` — riser that moves a motorcycle mirror up and out, with an insert-ready or direct M10 thread
 - `models/peglock_attachment` — board attachment clips for Sy's Peglock pegboard system
-- `models/stop_block` — fence stop block with rounded corners and dust relief, for indexing against a ruler
-- `models/table_saw_blade_spacer` — arbor spacers for a table saw
-- `models/wall_bit_holder` — hex bit rack for Sy's Peglock pegboard system
-- `models/wall_holder` — bin/organizer for Sy's Peglock pegboard system
-- `models/wall_hook` — hooks and socket racks for Sy's Peglock pegboard system
-- `models/wall_magnet_mount` — magnet pockets and mount for Sy's Peglock pegboard system
-- `models/wall_shotgun_shell_holder` — 12 gauge shell rack for Sy's Peglock pegboard system
 - `models/pipe_clamp_wall_mount` — wall rack of angled pipe clamps
 - `models/popsicle_stick_joints` — joints that hold popsicle sticks at an angle
 - `models/razor_blade_dispenser` — pegboard dispenser for single-edge razor blades
@@ -39,7 +32,14 @@ Parametric, 3D-printable OpenSCAD models, each in its own directory under `model
 - `models/shallow_shelf_bracket` — cove-gusset bracket for a shallow shelf
 - `models/shelly_plus_junction_box` — junction box for a Shelly Plus module and Wago connectors, with a screw-down lid and wall mount
 - `models/shotgun_mini_shell_adapter` — Mossberg 12 gauge adapter for 1.75" mini shells, compatible with the OPSol Mini-Clip fit
+- `models/stop_block` — fence stop block with rounded corners and dust relief, for indexing against a ruler
 - `models/sw_motech_t_lock_molle_adapter` — MOLLE webbing plate with a ring and notches that lock into an SW-Motech T-Lock holder
+- `models/table_saw_blade_spacer` — arbor spacers for a table saw
+- `models/wall_bit_holder` — hex bit rack for Sy's Peglock pegboard system
+- `models/wall_holder` — bin/organizer for Sy's Peglock pegboard system
+- `models/wall_hook` — hooks and socket racks for Sy's Peglock pegboard system
+- `models/wall_magnet_mount` — magnet pockets and mount for Sy's Peglock pegboard system
+- `models/wall_shotgun_shell_holder` — 12 gauge shell rack for Sy's Peglock pegboard system
 - `models/wheel_tread_cover` — herringbone tread sleeve for a wheel
 
 ## Setup

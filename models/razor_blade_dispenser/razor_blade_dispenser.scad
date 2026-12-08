@@ -236,7 +236,6 @@ module dispenser_body_parts() {
   }
 }
 
-// Top-level dispenser body assembly.
 module razor_blade_dispenser_body() {
   union() {
     difference() {
@@ -250,7 +249,6 @@ module razor_blade_dispenser_body() {
   }
 }
 
-// Top-level assembly orchestrator with follower rendering support.
 module razor_blade_dispenser() {
   if (Part == "follower_metal") {
     blade_follower("metal");

@@ -68,9 +68,6 @@ $fn = 128;
 
 assert(Columns >= 1, "Columns must be at least 1");
 assert(Rows >= 1, "Rows must be at least 1");
-assert(Hole_Columns >= 0, "Hole_Columns must not be negative");
-assert(Hole_Columns == floor(Hole_Columns), "Hole_Columns must be an integer");
-assert(Hole_Columns <= 10, "Hole_Columns must be at most 10");
 assert(Magnet_Diameter > 0, "Magnet_Diameter must be greater than 0");
 assert(Magnet_Depth > 0, "Magnet_Depth must be greater than 0");
 assert(Magnet_Spacing >= 0, "Magnet_Spacing must not be negative");

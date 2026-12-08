@@ -58,7 +58,6 @@ Hole_Edge_Inset = 12.7;
 $fn = 64;
 EPSILON = 0.254;
 
-// Generates the base plate with top-edge chamfers via convex hull.
 module chamfered_plate(width = Plate_Width, height = Plate_Depth, thickness = Plate_Thickness, chamfer = Edge_Chamfer) {
   if (chamfer > 0 && chamfer < min(width / 2, height / 2, thickness)) {
     hull() {
@@ -73,7 +72,6 @@ module chamfered_plate(width = Plate_Width, height = Plate_Depth, thickness = Pl
   }
 }
 
-// Generates wall mounting screw clearance holes along left and right margins.
 module mounting_hole_pattern(width = Plate_Width, thickness = Plate_Thickness, hole_dia = Screw_Hole_Diameter, side_margin = Hole_Edge_Inset, count = Hole_Count, spacing = Hole_Span) {
   x_positions = [-width / 2 + side_margin, width / 2 - side_margin];
 
@@ -97,7 +95,6 @@ module hex_nut_boss(width = Boss_Width, height = Boss_Depth, thickness = Boss_Th
     cube([width, height, thickness], center = true);
 }
 
-// Generates hex nut pockets and screw clearance through-holes in the boss.
 module hex_nut_boss_pattern(thickness = Boss_Thickness, plate_thick = Plate_Thickness, x_offset = Boss_Offset, flats_dia = Nut_Width_Across_Flats, nut_depth = Nut_Pocket_Depth, count = Nut_Count, spacing = Nut_Span, screw_dia = Screw_Hole_Diameter) {
   // Convert distance across flats to circumscribed cylinder diameter for 6-sided cylinder
   hex_outer_dia = flats_dia / cos(30);

@@ -2,7 +2,6 @@
  * Structural reinforcement gussets supporting the tilted cradle against the backplate.
  */
 
-// Generates the 2D cross-section profile for classic triangular or swept architectural ribs.
 module gusset_rib_profile_2d(h_plate, h_bed, w_bed, style) {
   if (style == "classic") {
     polygon(points = [
@@ -27,7 +26,6 @@ module gusset_rib_profile_2d(h_plate, h_bed, w_bed, style) {
   }
 }
 
-// Generates the 2D weight-relief truss slot cutout for discrete gusset ribs.
 module gusset_truss_window_2d(h_plate_attach) {
   v_bot = 35.0;
   v_top = h_plate_attach - 8.0;
@@ -63,7 +61,6 @@ module gusset_wedge_core(w, z_bot, h_plate_attach, h_contact, w_contact) {
         ]);
 }
 
-// Generates a full-width continuous monolithic cradle wedge with optional cored cavity.
 module gusset_full_wedge(x_center, w, z_bot, h_plate_attach, h_contact, w_contact, cored) {
   translate([x_center, 0, 0]) {
     difference() {
@@ -77,7 +74,6 @@ module gusset_full_wedge(x_center, w, z_bot, h_plate_attach, h_contact, w_contac
   }
 }
 
-// Generates monolithic flared buttress wings connecting peg hooks to slide rails.
 module gusset_buttress_wings(x_center, span, w, z_bot, h_plate_attach, h_contact, w_contact) {
   for (side = [-1, 1]) {
     x_inner = x_center + side * (span / 2);
@@ -93,7 +89,6 @@ module gusset_buttress_wings(x_center, span, w, z_bot, h_plate_attach, h_contact
   }
 }
 
-// Generates a pair of discrete structural ribs aligned with mounting hooks.
 module gusset_rib_pair(x_center, span, z_bot, h_plate_attach, h_contact, w_contact, h_gusset, w_gusset, style) {
   for (side = [-1, 1]) {
     x_rib = x_center + side * (span / 2);
@@ -109,7 +104,6 @@ module gusset_rib_pair(x_center, span, z_bot, h_plate_attach, h_contact, w_conta
   }
 }
 
-// Orchestrates structural cradle reinforcement gussets based on the configured style.
 module gusset_ribs(x_center) {
   w = Bed_Width;
   gusset_span = (Slot_Spacing_Count % 2 == 0) ? Hole_Spacing : 2 * Hole_Spacing;

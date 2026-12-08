@@ -2,7 +2,6 @@
  * Battery slot cradle assembly and screwdriver access channel.
  */
 
-// Generates the tilted battery interface subassembly: slide bed, resting shelf, and slide rails.
 module cradle_tilted_subassembly(is_first_slot) {
   rotate([-Tilt_Angle, 0, 0]) {
     if (is_visible("slide_bed")) {
@@ -28,7 +27,6 @@ module cradle_tilted_subassembly(is_first_slot) {
   }
 }
 
-// Generates the screwdriver clearance through-hole and front chamfered bezel.
 module screwdriver_access_cutter(x_center, z_screw) {
   translate([x_center, -EPSILON, z_screw]) {
     rotate([-90, 0, 0]) {
@@ -39,7 +37,6 @@ module screwdriver_access_cutter(x_center, z_screw) {
   }
 }
 
-// Generates structural gussets and preview inspection label for a battery slot.
 module cradle_support_gussets(x_center, is_first_slot) {
   if (is_visible("gussets")) {
     color("DarkOrange") gusset_ribs(x_center);
@@ -49,7 +46,6 @@ module cradle_support_gussets(x_center, is_first_slot) {
   }
 }
 
-// Orchestrates a single battery cradle slot: tilted interface, base foot, screwdriver cutout, and gussets.
 module slot_cradle(x_center, is_first_slot = true) {
   y_shelf = Backplate_Thickness;
   z_screw = z_top_peg - Hole_Spacing;

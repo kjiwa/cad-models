@@ -6,7 +6,11 @@ include <backplate.scad>
 
 // Hole columns the mount engages: the request, or by default the most that fit within the content width.
 // Peglock counts socket bases; monolithic counts pegs, with at least one; screws have no columns.
-function board_hole_columns(type, requested, content_width, hole_spacing, pin_d) = type == "screws"
+function board_hole_columns(type, requested, content_width, hole_spacing, pin_d) =
+  assert(requested >= 0, "Hole_Columns must not be negative")
+  assert(requested == floor(requested), "Hole_Columns must be an integer")
+  assert(requested <= 10, "Hole_Columns must be at most 10")
+  type == "screws"
   ? 1
   : requested > 0
   ? requested

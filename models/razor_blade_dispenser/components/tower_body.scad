@@ -2,7 +2,6 @@
  * Dispenser tower body outer solid geometry and debossed identification text.
  */
 
-// Generates the main solid dispenser body with filleted exterior front corners.
 module tower_block_blank(
   width = total_width,
   depth = tower_depth,
@@ -31,7 +30,6 @@ module tower_block_blank(
   }
 }
 
-// Generates the extended front retrieval shelf with rounded front corners.
 module tower_front_shelf(
   width = total_width,
   depth = tower_depth,
@@ -109,7 +107,6 @@ module tower_deboss_centered_text(x_center, y_front, z_pos, label_text, size, de
           text(label_text, size = size, font = "Liberation Sans:style=Bold", halign = "center", valign = "center");
 }
 
-// Generates debossed identification text on the front face.
 module tower_debossed_text(
   x_center,
   label_text,

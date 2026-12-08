@@ -102,8 +102,12 @@ module FrontSlot() {
     Slot(front_slot_length, Front_Thickness + 1);
 }
 
-difference() {
-  linear_extrude(height = Width) Profile();
-  TopSlot();
-  FrontSlot();
+module StopBlock() {
+  difference() {
+    linear_extrude(height = Width) Profile();
+    TopSlot();
+    FrontSlot();
+  }
 }
+
+StopBlock();

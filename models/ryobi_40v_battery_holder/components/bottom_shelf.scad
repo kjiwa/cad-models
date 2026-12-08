@@ -2,7 +2,6 @@
  * Battery resting shelf and build-plate transition base foot.
  */
 
-// Generates the bottom resting shelf with rounded front corners supporting battery weight.
 module bottom_shelf(width = Bed_Width, depth = Shelf_Depth, thickness = Shelf_Thickness, bed_thick = Bed_Thickness, corner_radius = Shelf_Corner_Radius) {
   r = min(corner_radius, depth / 2, width / 4);
 

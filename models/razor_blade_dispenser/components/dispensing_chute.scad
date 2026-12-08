@@ -22,7 +22,6 @@ function slot_chute_depth(index) =
 function slot_badge_text(index) =
   slot_is_plastic(index) ? "PLASTIC" : "METAL";
 
-// Generates the internal vertical chute cavity for a single slot.
 module chute_cavity(
   x_center,
   w = Chute_Width,
@@ -129,7 +128,6 @@ function sight_slot_top_points(is_open_top, slot_w, top_c, top_r, z_end) = is_op
         [top_r * cos(a), -((z_end - top_r) + top_r * sin(a))]
     ];
 
-// Generates the front vertical sight slot with smooth bellmouth flared opening.
 module sight_slot(
   x_center,
   slot_w = Sight_Slot_Width,
@@ -181,7 +179,6 @@ module sight_slot(
   }
 }
 
-// Generates all internal cutouts, gates, finger notches, and funnels for one dispenser slot.
 module slot_cutouts(index, x_center) {
   d = slot_chute_depth(index);
   exit_h = slot_exit_height(index);
