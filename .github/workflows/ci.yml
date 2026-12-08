@@ -30,6 +30,9 @@ jobs:
       - name: Install uv
         uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
 
+      - name: Lint shell scripts
+        run: shellcheck -s sh -x scripts/*.sh .github/actions/setup-openscad/*.sh
+
       - name: Run unit tests
         env:
           OPENSCADPATH: ${{ github.workspace }}/lib
@@ -54,53 +57,13 @@ jobs:
       - name: Bundle and verify models
         env:
           OPENSCADPATH: ${{ github.workspace }}/lib
-        run: |
-          nproc
-          xvfb-run -a make -j"$(nproc)" bundle
+        run: xvfb-run -a make -j"$(nproc)" bundle
 
       - name: Build models
         env:
           OPENSCADPATH: ${{ github.workspace }}/lib
           GITHUB_EVENT_BEFORE: ${{ github.event.before }}
-        run: |
-          set -eu
-          if [ "${GITHUB_EVENT_NAME:-}" = "pull_request" ] && [ -n "${GITHUB_BASE_REF:-}" ] && git rev-parse --verify "origin/${GITHUB_BASE_REF}" >/dev/null 2>&1; then
-            BASE="origin/${GITHUB_BASE_REF}"
-          elif [ -n "${GITHUB_EVENT_BEFORE:-}" ] && [ "${GITHUB_EVENT_BEFORE}" != "0000000000000000000000000000000000000000" ] && git rev-parse --verify "${GITHUB_EVENT_BEFORE}" >/dev/null 2>&1; then
-            BASE="${GITHUB_EVENT_BEFORE}"
-          elif git rev-parse --verify HEAD~1 >/dev/null 2>&1; then
-            BASE="HEAD~1"
-          else
-            BASE=""
-          fi
-
-          BUILD_ALL=false
-          TARGETS=""
-
-          if [ -z "$BASE" ]; then
-            BUILD_ALL=true
-          else
-            if git diff --name-only "$BASE"...HEAD | grep -qE '^(\.gitmodules|Makefile|common\.mk|scripts/|lib/|\.github/)'; then
-              BUILD_ALL=true
-            else
-              TARGETS=$(git diff --name-only "$BASE"...HEAD | grep "^models/" | cut -d/ -f2 | sort -u | while read -r dir; do
-                if [ -n "$dir" ] && [ -f "models/$dir/Makefile" ]; then
-                  echo "$dir"
-                fi
-              done)
-            fi
-          fi
-
-          if [ "$BUILD_ALL" = true ]; then
-            echo "Building all models..."
-            xvfb-run -a make -j"$(nproc)" all
-          elif [ -n "$TARGETS" ]; then
-            echo "Building changed models: $TARGETS"
-            # shellcheck disable=SC2086
-            xvfb-run -a make -j"$(nproc)" $TARGETS
-          else
-            echo "No CAD models changed. Skipping build."
-          fi
+        run: scripts/ci-build.sh
 
   compat:
     runs-on: ubuntu-latest
@@ -112,16 +75,15 @@ jobs:
           persist-credentials: false
 
       - name: Install OpenSCAD
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y --no-install-recommends openscad
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends openscad
 
       - name: Evaluate models and presets
         env:
           OPENSCADPATH: ${{ github.workspace }}/lib
-        run: |
-          openscad --version
-          make -j"$(nproc)" check
+        run: openscad --version && make -j"$(nproc)" check
 
   privacy:
     uses: kjiwa/.github/.github/workflows/privacy.yml@main
+
+  one-language:
+    uses: kjiwa/.github/.github/workflows/one-language.yml@main

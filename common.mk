@@ -9,7 +9,7 @@ JSON_FILE ?= $(MODEL).json
 COMPONENTS ?= $(wildcard components/*.scad)
 BUILD_DIR ?= build
 
-OPENSCAD_BACKEND := $(shell $(OPENSCAD) --help 2>&1 | grep -q -- '--backend' && echo '--backend=Manifold' || ($(OPENSCAD) --help 2>&1 | grep -q 'manifold' && echo '--enable=manifold'))
+OPENSCAD_BACKEND := $(shell python3 $(REPO_ROOT)/scripts/openscad_backend.py $(OPENSCAD))
 
 OPENSCAD_FLAGS ?= --render $(OPENSCAD_BACKEND)
 RENDER_FLAGS   ?= --camera=0,0,0,55,0,25,0 --autocenter --viewall --projection=o --imgsize=1024,768 --colorscheme=Tomorrow
@@ -29,11 +29,7 @@ stl: $(BUILD_DIR)/$(MODEL).stl
 
 preview: $(BUILD_DIR)/$(MODEL)_preview.png
 
-$(BUILD_DIR)/$(MODEL).stl: $(SCAD_FILE) $(COMPONENTS)
-	@mkdir -p $(@D)
-	$(OPENSCAD) $(OPENSCAD_FLAGS) -o $@ $<
-
-$(BUILD_DIR)/$(MODEL).3mf: $(SCAD_FILE) $(COMPONENTS)
+$(BUILD_DIR)/$(MODEL).stl $(BUILD_DIR)/$(MODEL).3mf: $(SCAD_FILE) $(COMPONENTS)
 	@mkdir -p $(@D)
 	$(OPENSCAD) $(OPENSCAD_FLAGS) -o $@ $<
 
@@ -42,17 +38,15 @@ $(BUILD_DIR)/$(MODEL)_preview.png: $(SCAD_FILE) $(COMPONENTS)
 	$(OPENSCAD) $(OPENSCAD_BACKEND) $(RENDER_FLAGS) --render -o $@ $<
 
 presets: $(SCAD_FILE) $(COMPONENTS)
-	@if [ -f "$(JSON_FILE)" ]; then \
-		python3 $(PRESET_BUILDER) \
-			--model "$(MODEL)" \
-			--scad "$(SCAD_FILE)" \
-			--json "$(JSON_FILE)" \
-			--build-dir "$(BUILD_DIR)" \
-			--openscad "$(OPENSCAD)" \
-			--openscad-flags "$(OPENSCAD_FLAGS)" \
-			--render-flags "$(OPENSCAD_BACKEND) $(RENDER_FLAGS)" \
-			--target all; \
-	fi
+	@python3 $(PRESET_BUILDER) \
+		--model "$(MODEL)" \
+		--scad "$(SCAD_FILE)" \
+		--json "$(JSON_FILE)" \
+		--build-dir "$(BUILD_DIR)" \
+		--openscad "$(OPENSCAD)" \
+		--openscad-flags "$(OPENSCAD_FLAGS)" \
+		--render-flags "$(OPENSCAD_BACKEND) $(RENDER_FLAGS)" \
+		--target all
 
 check: $(SCAD_FILE) $(COMPONENTS)
 	@python3 $(REPO_ROOT)/scripts/check_scad.py \
