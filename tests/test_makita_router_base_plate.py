@@ -1,4 +1,4 @@
-"""Property tests for makita_router_base_plate: opening, screw holes with head recesses, flat edge, and size."""
+"""Property tests for makita_router_base_plate: opening, screw holes with head seats, flat edge, and size."""
 
 import os
 import shutil
@@ -18,7 +18,11 @@ FLAT = 39.25
 THICKNESS = 6.0
 OPENING_RADIUS = 37 / 2
 HOLE_RADIUS = 4.5 / 2
-HEAD_RADIUS = 8.5 / 2
+HEAD_RADIUS = 7.5 / 2
+SEAT_RADIUS = HEAD_RADIUS + 1 / 2
+HEAD_HEIGHT = 2.2
+HEAD_INSET = 1.0
+PAN = {"Screw_Head_Style": '"pan"'}
 SCREWS = ((27, -19), (-27, -19), (28, 26), (-28, 26))
 FAST = {"$fn": "32"}
 
@@ -53,12 +57,35 @@ class MakitaRouterBasePlateTestCase(unittest.TestCase):
                 self.assertFalse(contains(tris, (x, y, z)), f"hole at ({x}, {y}) is blocked at z={z}")
             self.assertTrue(contains(tris, (x + HOLE_RADIUS + 0.3, y, THICKNESS - 0.3)), f"hole at ({x}, {y}) is too wide")
 
-    def test_head_recess_is_open_at_the_workpiece_face_and_closed_at_the_top(self):
+    def test_head_seat_is_open_at_the_workpiece_face_and_closed_at_the_top(self):
         tris = render()
         for x, y in SCREWS:
             point = (x + HEAD_RADIUS - 0.2, y)
-            self.assertFalse(contains(tris, (*point, 1.0)), f"head recess at ({x}, {y}) is missing")
-            self.assertTrue(contains(tris, (*point, THICKNESS - 0.5)), f"head recess at ({x}, {y}) reaches the top")
+            self.assertFalse(contains(tris, (*point, HEAD_INSET - 0.1)), f"head seat at ({x}, {y}) is missing")
+            self.assertTrue(contains(tris, (*point, THICKNESS - 0.5)), f"head seat at ({x}, {y}) reaches the top")
+
+    def test_flat_head_top_sits_at_the_inset(self):
+        tris = render()
+        for x, y in SCREWS:
+            for z in (0.1, 0.5, HEAD_INSET):
+                self.assertFalse(contains(tris, (x + HEAD_RADIUS - 0.1, y, z)), f"head at ({x}, {y}) is blocked at z={z}")
+            self.assertTrue(contains(tris, (x + HEAD_RADIUS + 0.1, y, HEAD_INSET)), f"cone at ({x}, {y}) is too wide")
+            self.assertTrue(contains(tris, (x + HEAD_RADIUS - 0.1, y, HEAD_INSET + 0.3)), f"cone at ({x}, {y}) does not narrow")
+
+    def test_flat_head_mouth_has_head_clearance(self):
+        tris = render()
+        for x, y in SCREWS:
+            self.assertFalse(contains(tris, (x + SEAT_RADIUS - 0.1, y, 0.3)), f"mouth at ({x}, {y}) is too narrow")
+            self.assertTrue(contains(tris, (x + SEAT_RADIUS + 0.1, y, 0.3)), f"mouth at ({x}, {y}) is too wide")
+
+    def test_pan_head_counterbore_has_a_flat_floor_below_the_head(self):
+        tris = render(**PAN)
+        floor = HEAD_INSET + HEAD_HEIGHT
+        for x, y in SCREWS:
+            inside = (x + SEAT_RADIUS - 0.2, y)
+            self.assertFalse(contains(tris, (*inside, floor - 0.1)), f"counterbore at ({x}, {y}) is too shallow")
+            self.assertTrue(contains(tris, (*inside, floor + 0.1)), f"counterbore at ({x}, {y}) is too deep")
+            self.assertTrue(contains(tris, (x + SEAT_RADIUS + 0.2, y, floor - 0.1)), f"counterbore at ({x}, {y}) is too wide")
 
     def test_flat_edge_is_cut_at_flat_distance(self):
         tris = render()
@@ -74,7 +101,12 @@ class MakitaRouterBasePlateTestCase(unittest.TestCase):
         cases = (
             ({"Opening_Diameter": 60}, "nearest screw head"),
             ({"Edge_Chamfer": -2}, "must not be negative"),
-            ({"Screw_Head_Recess": -1}, "must not be negative"),
+            ({"Screw_Head_Inset": -1}, "must not be negative"),
+            ({"Screw_Head_Inset": 4}, "under the screw head seat"),
+            ({"Screw_Head_Inset": 3, **PAN}, "under the screw head seat"),
+            ({"Screw_Head_Height": 4.5, **PAN}, "reduce Screw_Head_Inset or Screw_Head_Height"),
+            ({"Screw_Head_Height": 0}, "must be greater than 0"),
+            ({"Screw_Head_Style": '"button"'}, "must be flat or pan"),
             ({"Flat_Distance": 23.25}, "inside the flat"),
             ({"Plate_Diameter": 85}, "inside Plate_Diameter"),
         )
