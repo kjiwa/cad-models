@@ -20,7 +20,7 @@ Plate_Thickness = 6;
 Edge_Chamfer = 0.6;
 
 /* [Opening] */
-// Diameter of the bit opening, at least the bit diameter plus 0.75
+// Diameter of the bit opening, at least the bit diameter plus 0.75, or plus 1.25 without a centering bit
 Opening_Diameter = 32.5;
 
 /* [Screw Holes] */
