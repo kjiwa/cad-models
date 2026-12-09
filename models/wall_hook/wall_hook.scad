@@ -110,9 +110,6 @@ assert(Arm_Tilt_Angle >= 0 && Arm_Tilt_Angle <= 60, "Arm_Tilt_Angle must be betw
 assert(Backplate_Height >= 0, "Backplate_Height must not be negative");
 assert(Backplate_Height == 0 || Mount_Type == "screws", "Backplate_Height needs Mount_Type screws");
 assert(Vertical_Alignment != "screws" || Mount_Type == "screws", "Vertical_Alignment screws needs Mount_Type screws");
-assert(Hole_Columns >= 0, "Hole_Columns must not be negative");
-assert(Hole_Columns == floor(Hole_Columns), "Hole_Columns must be an integer");
-assert(Hole_Columns <= 10, "Hole_Columns must be at most 10");
 
 gridWidth = (Columns - 1) * Column_Spacing + Arm_Width;
 gridHeight = (Rows - 1) * Row_Spacing + Arm_Height;
@@ -152,8 +149,8 @@ lip_rise = Lip_Orientation == "vertical" && Arm_Tilt_Angle > 0
 arm_high = arm_low + fillet_flare_z + tilt_root_drop + Arm_Height + (Rows - 1) * Row_Spacing + max(fillet_flare_z, lip_rise);
 screw_heads_clear = [for (z = screw_row_z) z + Screw_Head_Diameter / 2 + SCREW_DRIVER_MARGIN <= arm_low || z - Screw_Head_Diameter / 2 - SCREW_DRIVER_MARGIN >= arm_high];
 
-if (Columns > 1) assert(Column_Spacing >= Arm_Width, "Column_Spacing must be at least Arm_Width");
-if (Rows > 1) assert(Row_Spacing * cos(Arm_Tilt_Angle) >= Arm_Height + Lip_Height, "Row_Spacing is too small for Arm_Height + Lip_Height");
+assert(Columns <= 1 || Column_Spacing >= Arm_Width, "Column_Spacing must be at least Arm_Width");
+assert(Rows <= 1 || Row_Spacing * cos(Arm_Tilt_Angle) >= Arm_Height + Lip_Height, "Row_Spacing is too small for Arm_Height + Lip_Height");
 
 module RoundedTriangle(w, h, r = 0) {
   translate([0, h / 2, 0]) {
@@ -269,6 +266,16 @@ module TiltedRootFillet() {
   }
 }
 
+module HookStack() {
+  translate([0, -arm_extra_back, 0]) HookProfile(Arm_Depth + arm_extra_back);
+  translate([0, Arm_Depth, 0]) HookLip();
+  if (Hook_Count > 1) {
+    for (k = [2:Hook_Count]) {
+      translate([0, (k - 1) * (Arm_Depth + Lip_Thickness), 0]) SingleHook();
+    }
+  }
+}
+
 // One grid cell: Hook_Count hooks tilted about the arm's top-back edge. The arm is
 // extended backward and trimmed at the backplate face so the root stays flush at any angle.
 module HookArm() {
@@ -276,15 +283,8 @@ module HookArm() {
     union() {
       translate([0, 0, arm_pivot_z])
         rotate([Arm_Tilt_Angle, 0, 0])
-          translate([0, 0, -arm_pivot_z]) {
-            translate([0, -arm_extra_back, 0]) HookProfile(Arm_Depth + arm_extra_back);
-            translate([0, Arm_Depth, 0]) HookLip();
-            if (Hook_Count > 1) {
-              for (k = [2:Hook_Count]) {
-                translate([0, (k - 1) * (Arm_Depth + Lip_Thickness), 0]) SingleHook();
-              }
-            }
-          }
+          translate([0, 0, -arm_pivot_z])
+            HookStack();
       if (Arm_Tilt_Angle > 0 && Root_Fillet_Radius > 0) TiltedRootFillet();
       else HookRootFillet();
     }

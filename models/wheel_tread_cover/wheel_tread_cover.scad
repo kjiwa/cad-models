@@ -91,7 +91,11 @@ module Shell() {
   }
 }
 
-intersection() {
-  Tread();
-  rotate_extrude() Shell();
+module TreadCover() {
+  intersection() {
+    Tread();
+    rotate_extrude() Shell();
+  }
 }
+
+TreadCover();

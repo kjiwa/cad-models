@@ -38,8 +38,12 @@ module Outline() {
     linear_extrude(height = Height) polygon(outline);
 }
 
-difference() {
-  Outline();
-  translate([-Outer_Width / 2 - 1, Outer_Width / 2 + 1 - Inner_Width - 1, -1])
-    cube([Inner_Width + 1, Inner_Width + 1, Height + 2]);
+module CornerCover() {
+  difference() {
+    Outline();
+    translate([-Outer_Width / 2 - 1, Outer_Width / 2 + 1 - Inner_Width - 1, -1])
+      cube([Inner_Width + 1, Inner_Width + 1, Height + 2]);
+  }
 }
+
+CornerCover();

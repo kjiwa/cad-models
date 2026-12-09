@@ -67,10 +67,14 @@ module Guide(thickness) {
   );
 }
 
-rotate([90, 0, 0]) {
-  Base();
-  translate([0, 0, (Base_Thickness + Guide_Height) / 2]) {
-    Guide(Middle_Guide_Thickness);
-    for (side = [-1, 1]) translate([side * end_offset, 0, 0]) Guide(End_Guide_Thickness);
+module FloorGuide() {
+  rotate([90, 0, 0]) {
+    Base();
+    translate([0, 0, (Base_Thickness + Guide_Height) / 2]) {
+      Guide(Middle_Guide_Thickness);
+      for (side = [-1, 1]) translate([side * end_offset, 0, 0]) Guide(End_Guide_Thickness);
+    }
   }
 }
+
+FloorGuide();

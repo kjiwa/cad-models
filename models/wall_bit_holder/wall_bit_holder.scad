@@ -77,9 +77,6 @@ $fn = 128;
 
 assert(Columns >= 1, "Columns must be at least 1");
 assert(Rows >= 1, "Rows must be at least 1");
-assert(Hole_Columns >= 0, "Hole_Columns must not be negative");
-assert(Hole_Columns == floor(Hole_Columns), "Hole_Columns must be an integer");
-assert(Hole_Columns <= 10, "Hole_Columns must be at most 10");
 assert(Bit_Width > 0, "Bit_Width must be greater than 0");
 assert(Pocket_Height > 0, "Pocket_Height must be greater than 0");
 assert(Wall_Thickness > 0, "Wall_Thickness must be greater than 0");

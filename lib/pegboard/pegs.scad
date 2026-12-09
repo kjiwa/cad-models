@@ -7,7 +7,6 @@ PEGBOARD_DEFAULT_THICKNESS = 6.35;
 PEGBOARD_DEFAULT_HOOK_RISE = 3.5;
 DEFAULT_BACKPLATE_THICKNESS = 5.0;
 
-// Generates an upper retention hook with contoured bend, heel relief, and lead-in chamfer.
 module pegboard_upper_hook(
   pin_d = DEFAULT_PIN_DIAMETER,
   board_t = PEGBOARD_DEFAULT_THICKNESS,
@@ -69,7 +68,6 @@ function pegboard_pin_rows(pattern, lowest, skip = []) =
   )
   [for (k = rows) if (len([for (s = skip) if (s == k) s]) == 0) k];
 
-// Generates a lower stabilizing pin with a lead-in insertion chamfer.
 module pegboard_lower_pin(
   pin_d = DEFAULT_PIN_DIAMETER,
   board_t = PEGBOARD_DEFAULT_THICKNESS,

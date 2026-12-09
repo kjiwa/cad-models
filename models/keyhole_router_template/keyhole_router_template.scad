@@ -141,12 +141,16 @@ module FenceStrips() {
   }
 }
 
-if (Style == "three_slot") {
-  linear_extrude(height = Plate_Thickness) ThreeSlotPlate();
-} else {
-  linear_extrude(height = Plate_Thickness) EdgeGuidePlate();
-  linear_extrude(height = Plate_Thickness + Fence_Height) intersection() {
-    EdgeGuidePlate();
-    FenceStrips();
+module Template() {
+  if (Style == "three_slot") {
+    linear_extrude(height = Plate_Thickness) ThreeSlotPlate();
+  } else {
+    linear_extrude(height = Plate_Thickness) EdgeGuidePlate();
+    linear_extrude(height = Plate_Thickness + Fence_Height) intersection() {
+      EdgeGuidePlate();
+      FenceStrips();
+    }
   }
 }
+
+Template();

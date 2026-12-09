@@ -118,9 +118,6 @@ assert(Tilt_Angle >= 0 && Tilt_Angle <= 45, "Tilt_Angle must be between 0 and 45
 assert(Entry_Chamfer >= 0, "Entry_Chamfer must not be negative");
 assert(2 * (Entry_Chamfer + 0.1) < Wall_Thickness, "Entry_Chamfer must be less than half of Wall_Thickness");
 assert(Entry_Chamfer <= Pocket_Height, "Entry_Chamfer must not exceed Pocket_Height");
-assert(Hole_Columns >= 0, "Hole_Columns must not be negative");
-assert(Hole_Columns == floor(Hole_Columns), "Hole_Columns must be an integer");
-assert(Hole_Columns <= 10, "Hole_Columns must be at most 10");
 
 function positive_entry(name, text) =
   let(entry = str_strip(text, " "), value = parse_num(entry))

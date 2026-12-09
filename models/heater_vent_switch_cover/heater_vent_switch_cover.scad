@@ -77,10 +77,14 @@ module Cavity() {
   }
 }
 
-difference() {
-  union() {
-    Flange();
-    Dome();
+module SwitchCover() {
+  difference() {
+    union() {
+      Flange();
+      Dome();
+    }
+    Cavity();
   }
-  Cavity();
 }
+
+SwitchCover();

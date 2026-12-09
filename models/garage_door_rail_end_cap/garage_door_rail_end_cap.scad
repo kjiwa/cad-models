@@ -84,7 +84,11 @@ module Pocket() {
   );
 }
 
-difference() {
-  Shell();
-  up(Bumper_Thickness) Pocket();
+module EndCap() {
+  difference() {
+    Shell();
+    up(Bumper_Thickness) Pocket();
+  }
 }
+
+EndCap();

@@ -44,7 +44,6 @@ ACCENT_GROOVE_DROP = 38.1;
 apron_width = (Apron_Width > 0) ? Apron_Width : (Top_Width - 2 * Top_Overhang - 2 * Leg_Board_Width);
 apron_depth = (Apron_Depth > 0) ? Apron_Depth : (Top_Depth - 2 * Top_Overhang - APRON_SIDE_INSET);
 
-// Generates a rectangular board with alternating colored veneer layers.
 module plywood(length, width, thickness, layers) {
   scale([length, width, thickness]) {
     layer_thickness = 1 / layers;

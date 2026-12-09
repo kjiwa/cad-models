@@ -2,7 +2,6 @@
  * Battery slide retention rails with lead-in flares and fillet transitions.
  */
 
-// Generates an inverted 2D rounded corner cutter for exterior edge roundovers.
 module corner_cut_2d(r) {
   difference() {
     square([r + EPSILON, r + EPSILON]);
@@ -10,7 +9,6 @@ module corner_cut_2d(r) {
   }
 }
 
-// Generates the 2D cross-sectional profile of one slide rail with root and lip fillets.
 module rail_profile_2d(x_outer, x_wall, x_lip, h_slot, t_lip, r_root, r_fillet, c_lead) {
   polygon(points = concat(
     [
@@ -34,7 +32,6 @@ module rail_profile_2d(x_outer, x_wall, x_lip, h_slot, t_lip, r_root, r_fillet, 
   ));
 }
 
-// Generates the compound angled lead-in flare cutter at the rail top opening.
 module rail_lead_in_flare(x_lip, h_slot, t_lip, chamfer_d, lead_in) {
   translate([x_lip, Bed_Thickness + h_slot - EPSILON, Rail_Length]) {
     rotate([0, atan2(chamfer_d, lead_in), 0])
@@ -73,7 +70,6 @@ module rail_front_edge_roundover(x_outer, h_slot, t_lip, r_shelf) {
   }
 }
 
-// Generates a single battery slide retention rail with lead-in and roundovers.
 module single_rail() {
   w_pocket = Rail_Width + 2 * Rail_Clearance;
   h_slot = Rail_Thickness + Rail_Clearance;
@@ -105,7 +101,6 @@ module single_rail() {
   }
 }
 
-// Orchestrates the pair of left and right battery slide rails.
 module slide_rails() {
   single_rail();
   mirror([1, 0, 0]) single_rail();

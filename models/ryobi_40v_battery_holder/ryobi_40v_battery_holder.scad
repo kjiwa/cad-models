@@ -155,7 +155,6 @@ include <components/slide_rails.scad>
 include <components/gussets.scad>
 include <components/slot_cradle.scad>
 
-// Top-level assembly orchestrator.
 module ryobi_40v_battery_holder() {
   union() {
     if (is_visible("backplate")) {

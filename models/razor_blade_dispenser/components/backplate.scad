@@ -17,7 +17,6 @@ module backplate_blank(width = total_width, height = backplate_height, thickness
   }
 }
 
-// Generates countersunk screw clearance holes in backplate inter-tower columns.
 module backplate_screw_holes(
   count = actual_dispenser_count,
   spacing = slot_spacing,
@@ -38,7 +37,13 @@ module backplate_screw_holes(
   }
 }
 
-// Generates stadium-shaped weight-relief through-holes between adjacent dispenser slots.
+module backplate_relief_window(x_win, z_center, win_w, win_h, thickness) {
+  translate([x_win, -EPSILON, z_center])
+    rotate([-90, 0, 0])
+      linear_extrude(height = thickness + 2 * EPSILON)
+        stadium_cutout_2d(win_w, win_h);
+}
+
 module backplate_relief_windows(count = actual_dispenser_count, spacing = slot_spacing, thickness = Backplate_Thickness, height = backplate_height) {
   if (count > 1) {
     win_w = 12.0;
@@ -49,18 +54,11 @@ module backplate_relief_windows(count = actual_dispenser_count, spacing = slot_s
 
     for (i = [0 : count - 2]) {
       x_win = (i + 0.5 - (count - 1) / 2) * spacing;
-      translate([x_win, -EPSILON, z_win_center]) {
-        rotate([-90, 0, 0]) {
-          linear_extrude(height = thickness + 2 * EPSILON) {
-            stadium_cutout_2d(win_w, win_h);
-          }
-        }
-      }
+      backplate_relief_window(x_win, z_win_center, win_w, win_h, thickness);
     }
   }
 }
 
-// Orchestrates the backplate slab minus tilt chamfer, relief windows, and screw holes.
 module backplate() {
   difference() {
     backplate_blank();

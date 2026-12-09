@@ -108,8 +108,12 @@ module ShelfFrame() {
   translate([shelf_hole_x, 0, Width / 2]) children();
 }
 
-difference() {
-  Body();
-  WallFrame() ScrewHole();
-  ShelfFrame() ScrewHole();
+module ShelfBracket() {
+  difference() {
+    Body();
+    WallFrame() ScrewHole();
+    ShelfFrame() ScrewHole();
+  }
 }
+
+ShelfBracket();

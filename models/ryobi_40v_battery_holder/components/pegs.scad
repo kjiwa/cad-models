@@ -7,7 +7,6 @@ include <pegboard/pegs.scad>
 // Lowest pin row that still fits on the plate.
 function lowest_pin_row() = max(floor((z_top_peg - Pin_Diameter / 2 - 2.0) / Hole_Spacing), 1);
 
-// Generates stabilizing pins at a single column position according to the selected pattern.
 module lower_pins_at_pos(x_pos, is_center_col) {
   skip = (Include_Screw_Holes && is_center_col) ? [1] : [];
   for (k = pegboard_pin_rows(Stabilizing_Pin_Pattern, lowest_pin_row(), skip)) {
@@ -32,14 +31,12 @@ module slot_pegs_column(x_pos, is_center_col, max_x) {
   }
 }
 
-// Generates all pegboard hooks and pins across columns for a single battery slot.
 module slot_pegs(x_center, max_x) {
   for (k = [-(Slot_Spacing_Count - 1) / 2 : (Slot_Spacing_Count - 1) / 2]) {
     slot_pegs_column(x_center + k * Hole_Spacing, (k == 0), max_x);
   }
 }
 
-// Orchestrates mounting hooks and pins across all slots and positions inspection labels.
 module mounting_pegs() {
   max_x_peg = total_width / 2 - Pin_Diameter / 2 - 2.0;
 

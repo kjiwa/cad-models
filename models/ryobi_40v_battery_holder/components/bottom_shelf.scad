@@ -2,7 +2,6 @@
  * Battery resting shelf and build-plate transition base foot.
  */
 
-// Generates the bottom resting shelf with rounded front corners supporting battery weight.
 module bottom_shelf(width = Bed_Width, depth = Shelf_Depth, thickness = Shelf_Thickness, bed_thick = Bed_Thickness, corner_radius = Shelf_Corner_Radius) {
   r = min(corner_radius, depth / 2, width / 4);
 
@@ -25,32 +24,39 @@ module bottom_shelf(width = Bed_Width, depth = Shelf_Depth, thickness = Shelf_Th
   }
 }
 
+module cradle_base_foot_tilted_slice(w, r, bt, d) {
+  translate([0, Backplate_Thickness, z_shelf]) {
+    rotate([-Tilt_Angle, 0, 0]) {
+      linear_extrude(height = 0.2) {
+        hull() {
+          translate([-w / 2 + r, 0]) circle(r = r);
+          translate([w / 2 - r, 0]) circle(r = r);
+          translate([-w / 2 + r, bt + d - r]) circle(r = r);
+          translate([w / 2 - r, bt + d - r]) circle(r = r);
+        }
+      }
+    }
+  }
+}
+
+module cradle_base_foot_floor_slice(w, r, y_front) {
+  translate([0, 0, 0]) {
+    linear_extrude(height = 0.2) {
+      hull() {
+        translate([-w / 2 + r, Backplate_Thickness]) circle(r = r);
+        translate([w / 2 - r, Backplate_Thickness]) circle(r = r);
+        translate([-w / 2 + r, y_front - r]) circle(r = r);
+        translate([w / 2 - r, y_front - r]) circle(r = r);
+      }
+    }
+  }
+}
+
 // Generates the lofted transition volume connecting the tilted cradle to the build plate.
 module cradle_base_foot_hull(w, r, bt, d, y_front) {
   hull() {
-    translate([0, Backplate_Thickness, z_shelf]) {
-      rotate([-Tilt_Angle, 0, 0]) {
-        linear_extrude(height = 0.2) {
-          hull() {
-            translate([-w / 2 + r, 0]) circle(r = r);
-            translate([w / 2 - r, 0]) circle(r = r);
-            translate([-w / 2 + r, bt + d - r]) circle(r = r);
-            translate([w / 2 - r, bt + d - r]) circle(r = r);
-          }
-        }
-      }
-    }
-
-    translate([0, 0, 0]) {
-      linear_extrude(height = 0.2) {
-        hull() {
-          translate([-w / 2 + r, Backplate_Thickness]) circle(r = r);
-          translate([w / 2 - r, Backplate_Thickness]) circle(r = r);
-          translate([-w / 2 + r, y_front - r]) circle(r = r);
-          translate([w / 2 - r, y_front - r]) circle(r = r);
-        }
-      }
-    }
+    cradle_base_foot_tilted_slice(w, r, bt, d);
+    cradle_base_foot_floor_slice(w, r, y_front);
   }
 }
 

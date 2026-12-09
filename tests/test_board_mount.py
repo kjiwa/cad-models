@@ -4,7 +4,9 @@ Auto columns are the most holes whose Peglock base fits within the body, so the 
 beyond it. An explicit Hole_Columns overrides the rule.
 """
 
+import itertools
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -58,7 +60,12 @@ for (spacing = [25.4, 15.875])
   }
 """
 
-VALIDATION_CASES = (("1.5", "Hole_Columns must be an integer"), ("11", "Hole_Columns must be at most 10"))
+VALIDATION_CASES = (
+    ("-1", "Hole_Columns must not be negative"),
+    ("1.5", "Hole_Columns must be an integer"),
+    ("11", "Hole_Columns must be at most 10"),
+)
+MOUNT_TYPES = ("peglock", "monolithic", "screws")
 
 
 def model_scad(model):
@@ -83,13 +90,13 @@ def run_echo(source):
             return result.stdout + result.stderr + f.read()
 
 
-def render_output(model, hole_columns):
-    """Render a model with Hole_Columns set and return stderr, where a failed assert surfaces."""
+def render_output(model, mount, hole_columns):
+    """Render a model with Mount_Type and Hole_Columns set and return stderr, where a failed assert surfaces."""
     with tempfile.TemporaryDirectory() as tmp:
         env = dict(os.environ, OPENSCADPATH=LIB_PATH)
-        cmd = ["openscad", "-o", os.path.join(tmp, "out.stl"), "-D", f"Hole_Columns={hole_columns}", "-D", "$fn=8", model_scad(model)]
-        result = subprocess.run(cmd, env=env, capture_output=True, text=True)
-        return result.stdout + result.stderr
+        defines = [f'Mount_Type="{mount}"', f"Hole_Columns={hole_columns}", "$fn=8"]
+        cmd = ["openscad", "-o", os.path.join(tmp, "out.stl")] + [a for d in defines for a in ("-D", d)] + [model_scad(model)]
+        return subprocess.run(cmd, env=env, capture_output=True, text=True, timeout=120).stderr
 
 
 @unittest.skipUnless(shutil.which("openscad"), "openscad binary not found on PATH")
@@ -106,10 +113,10 @@ class BoardMountTestCase(unittest.TestCase):
 
     def test_hole_columns_validation(self):
         for model in ("wall_holder", "wall_hook", "wall_magnet_mount", "wall_bit_holder", "wall_shotgun_shell_holder"):
-            for value, message in VALIDATION_CASES:
-                with self.subTest(model=model, value=value):
-                    output = render_output(model, value)
-                    self.assertIn(message, output)
+            for mount, (value, message) in itertools.product(MOUNT_TYPES, VALIDATION_CASES):
+                with self.subTest(model=model, mount=mount, value=value):
+                    output = render_output(model, mount, value)
+                    self.assertRegex(output, rf"(?m)^ERROR: Assertion .*{re.escape(message)}")
 
     def test_plate_never_exceeds_body(self):
         for model, params, body, old_plate in OVERSHOOT_CASES:
