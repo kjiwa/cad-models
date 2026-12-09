@@ -26,7 +26,7 @@ A 3D-printable replacement base plate for a Makita trim router (RT0700C, RT0701C
 
 | Parameter | Default | Options | Description |
 | --- | --- | --- | --- |
-| `Opening_Diameter` | `37` |  | Diameter of the bit opening, at least the bit diameter plus 3 (37 clears the 36 opening in the router base) |
+| `Opening_Diameter` | `32.5` |  | Diameter of the bit opening, at least the bit diameter plus 0.75, or plus 1.25 without a centering bit |
 
 ### Screw Holes
 
@@ -48,8 +48,13 @@ A 3D-printable replacement base plate for a Makita trim router (RT0700C, RT0701C
 
 - **Material**: PETG; the plate sits against the router base and takes screw clamp load.
 - **Orientation**: Workpiece face on the bed, no supports required. The floor of a pan-head counterbore prints as a bridge, so trim any sag before seating the screws.
+- **Walls**: 4 perimeters, for solid material around the countersinks and the opening.
+- **Top / Bottom Layers**: At least 1.2 mm (6 layers at 0.2, 4 at 0.3).
+- **Infill**: 25% to 40% Gyroid or Grid. Avoid Lightning, which leaves the core unsupported.
+- **Layer Height**: 0.2 to 0.3 mm; the face on the bed sets the finish.
+- **First Layer**: Turn on the slicer's elephant foot compensation, or the opening and countersink mouths print small at the workpiece face.
 - **Screws**: At the defaults the stock M4x10 countersunk screws engage the router base as they do with the stock plate. A thicker plate or a deeper `Screw_Head_Inset` needs a longer screw. For pan, button and socket cap screws, set `Screw_Head_Diameter` and `Screw_Head_Height` to your screw: the defaults describe the stock flat head, and a taller head left at 2.2 stands proud of the workpiece face. Their length excludes the head. At the default thickness and inset, a length near 9.5 minus `Screw_Head_Height` engages the router base like the stock screws; a much longer screw can bottom out.
-- **Opening**: The bore in the router base, not the plate, limits the bit. The default opening sits just outside that bore, so the printed edge is never the surface nearest the bit even when the hole prints 0.1 to 0.3 mm small. A narrower opening gives small bits more support.
+- **Opening**: The plate face supports the workpiece at the cut, so a tight opening reduces tearout. The default leaves 0.375 mm a side on a 1-1/4" bit, which needs elephant foot compensation on and the plate centered on the bit with a centering bit while the screws are tightened. Countersunk heads pull the plate toward the screw pattern, so check clearance after tightening: remove the battery or unplug the router, then turn the bit by hand. If it touches, or the printed opening measures less than the bit plus 0.5, raise `Opening_Diameter` by 0.5. With no centering bit, add 0.5 from the start. Bowl and bearing-guided bits need an opening that clears their full diameter.
 - **Templet guides**: A templet guide clamps between the base and the plate. An opening wider than the guide's flange no longer clamps the guide.
 - **Measurements**: The defaults were measured on a stock Makita 454842-8 base protector, shared by the RT0700C, RT0701C and XTR01Z, except `Edge_Chamfer`, which comes from a third-party model of the stock plate. The head seat was measured by caliper on the stock screws and plate; `Screw_Head_Height` is a catalog value.
 
