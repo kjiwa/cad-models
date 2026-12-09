@@ -44,6 +44,23 @@ class ModuleParserTest(unittest.TestCase):
         a, _ = _modules("module a() cube(1);\nmodule b() { }\n")
         self.assertEqual((a.length, a.depth), (1, 0))
 
+    def test_control_without_braces_counts_as_a_level(self):
+        (a,) = _modules("module a() {\n  for (i = [0:1]) for (j = [0:1]) if (i != j) translate([i, j, 0]) cube(1);\n}\n")
+        self.assertEqual(a.depth, 3)
+
+    def test_chained_calls_without_braces_are_flat(self):
+        (a,) = _modules("module a() {\n  translate([1, 0, 0]) rotate(90) linear_extrude(2) circle(1);\n}\n")
+        self.assertEqual(a.depth, 0)
+
+    def test_else_if_chain_is_one_level(self):
+        (a,) = _modules("module a() {\n  if (x) {\n    cube(1);\n  } else if (y) {\n    cube(2);\n  } else {\n    cube(3);\n  }\n}\n")
+        self.assertEqual(a.depth, 1)
+
+    def test_else_branch_belongs_to_a_module_without_braces(self):
+        text = "module a() if (x) {\n  cube(1);\n} else {\n  for (i = [0:1]) {\n    module inner() { cube(1); }\n  }\n}\n"
+        a, inner = _modules(text)
+        self.assertEqual((a.length, a.depth, a.nested), (7, 2, ["inner"]))
+
 
 class FileScopeTest(unittest.TestCase):
     def test_declarations_are_not_statements(self):
@@ -74,6 +91,10 @@ class FileScopeTest(unittest.TestCase):
     def test_if_with_disallowed_branch(self):
         self.assertEqual(_scope("if (a) part();\nelse cube(1);\n"), [(1, False)])
         self.assertEqual(_scope("if (a) {\n  cube(1);\n}\n"), [(1, False)])
+
+    def test_geometry_behind_a_check_is_a_statement(self):
+        text = "assert(w > 0) cube(1);\necho(w) difference() {\n  part();\n}\nassert(w > 0) echo(w) part();\nassert(w > 0) assert(w < 9);\n"
+        self.assertEqual(_scope(text), [(1, False), (2, False), (5, True)])
 
     def test_noise_does_not_hide_statements(self):
         self.assertEqual(_scope('// part();\n/* cube(1); */\necho("cube(1);");\n'), [])

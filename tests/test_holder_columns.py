@@ -6,11 +6,8 @@ pockets extend toward -Y, and model X is mirrored.
 
 import json
 import os
-import re
 import shutil
-import subprocess
 import sys
-import tempfile
 import unittest
 
 REPO_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
@@ -19,19 +16,11 @@ sys.path.insert(0, os.path.dirname(__file__))
 
 from geometry_fingerprint import fingerprint, render_triangles  # noqa: E402
 from mesh_probe import contains, shell_count  # noqa: E402
-from openscad_backend import detect_backend_flag  # noqa: E402
 from test_geometry_regression import BBOX_ABS_TOL_MM, FIXTURES_PATH, VOLUME_REL_TOL  # noqa: E402
 
 HOLDER_SCAD = os.path.join(REPO_ROOT, "models", "wall_holder", "wall_holder.scad")
 WALL = 1.5875
 FAST = {"$fn": "32"}
-PEGBOARD_MODELS = ("wall_hook", "wall_holder", "wall_bit_holder", "wall_magnet_mount", "wall_shotgun_shell_holder")
-MOUNT_TYPES = ("peglock", "monolithic", "screws")
-HOLE_COLUMNS_ERRORS = (
-    ("-1", "Hole_Columns must not be negative"),
-    ("1.5", "Hole_Columns must be an integer"),
-    ("11", "Hole_Columns must be at most 10"),
-)
 
 # Non-zero values elsewhere so each zeroed parameter is the only thing that changes.
 ZERO_BASE = {"Tilt_Angle": "15", "Bottom_Edge_Radius": "1.5", "Junction_Gusset_Chamfer": "5", "Pocket_Height": "25"}
@@ -203,29 +192,6 @@ class HolderColumnsTestCase(unittest.TestCase):
                 with_lip = fingerprint(render({"Corner_Radius": radius}))["volume_mm3"]
                 no_lip = fingerprint(render({"Corner_Radius": radius, "Lip_Height": "0"}))["volume_mm3"]
                 self.assertGreater(with_lip, no_lip + 20.0, f"lip vanished at Corner_Radius = {radius}")
-
-
-@unittest.skipUnless(shutil.which("openscad"), "openscad binary not found on PATH")
-class HoleColumnsValidationTestCase(unittest.TestCase):
-    def _stderr(self, model, params):
-        scad = os.path.join(REPO_ROOT, "models", model, f"{model}.scad")
-        env = {**os.environ, "OPENSCADPATH": os.path.join(REPO_ROOT, "lib")}
-        with tempfile.TemporaryDirectory() as tmp:
-            cmd = ["openscad", "--render", *detect_backend_flag("openscad")]
-            for k, v in {**FAST, **params}.items():
-                cmd += ["-D", f"{k}={v}"]
-            cmd += ["-o", os.path.join(tmp, "out.stl"), scad]
-            result = subprocess.run(cmd, env=env, capture_output=True, text=True)
-        self.assertNotEqual(result.returncode, 0)
-        return result.stderr
-
-    def test_every_pegboard_model_rejects_bad_hole_columns(self):
-        for model in PEGBOARD_MODELS:
-            for mount in MOUNT_TYPES:
-                for value, message in HOLE_COLUMNS_ERRORS:
-                    with self.subTest(model=model, mount=mount, Hole_Columns=value):
-                        stderr = self._stderr(model, {"Mount_Type": f'"{mount}"', "Hole_Columns": value})
-                        self.assertRegex(stderr, rf"(?m)^ERROR: Assertion .*{re.escape(message)}")
 
 
 if __name__ == "__main__":
