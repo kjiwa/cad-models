@@ -5,7 +5,7 @@ A 3D-printable replacement base plate for a Makita trim router (RT0700C, RT0701C
 ## Features
 
 - The bit axis is at the plate center and the flat edge sits `Flat_Distance` from it, as on the stock plate.
-- Four countersunk M4 screw holes match the stock hole pattern, each with a short straight recess before the 90 degree countersink.
+- Four M4 screw holes match the stock hole pattern. `Screw_Head_Style` seats flat heads in a 90 degree countersink, or pan, button and socket cap heads in a flat-floored counterbore.
 - `Opening_Diameter` sets the bit opening; the build refuses an opening that comes within 1 mm of a screw head.
 - Top and bottom outer edges are chamfered.
 
@@ -37,8 +37,10 @@ A 3D-printable replacement base plate for a Makita trim router (RT0700C, RT0701C
 | `Far_Screw_Spacing` | `56` |  | Distance between the two screws farthest from the flat |
 | `Far_Screw_Distance` | `26` |  | Distance from the bit axis to the two screws farthest from the flat |
 | `Screw_Hole_Diameter` | `4.5` |  | Screw shank hole diameter |
-| `Screw_Head_Diameter` | `8.5` |  | Countersink diameter at the workpiece face |
-| `Screw_Head_Recess` | `1.25` |  | Depth of the straight head recess before the 90 degree countersink |
+| `Screw_Head_Style` | `"flat"` | Flat (countersunk), Pan, button or socket cap (counterbored) | Screw head style |
+| `Screw_Head_Diameter` | `7.5` |  | Screw head diameter across the top, as measured |
+| `Screw_Head_Height` | `2.2` |  | Screw head height as measured, which sets the counterbore depth of pan heads |
+| `Screw_Head_Inset` | `1` |  | Depth of the screw head top below the workpiece face |
 
 <!-- END GENERATED -->
 
@@ -46,10 +48,10 @@ A 3D-printable replacement base plate for a Makita trim router (RT0700C, RT0701C
 
 - **Material**: PETG; the plate sits against the router base and takes screw clamp load.
 - **Orientation**: Workpiece face on the bed, no supports required.
-- **Screws**: The stock M4x10 countersunk screws fit at the default 6 mm thickness; check the screw length again if you change `Plate_Thickness`.
+- **Screws**: At the defaults the stock M4x10 countersunk screws engage the router base as they do with the stock plate. A thicker plate or a deeper `Screw_Head_Inset` needs a longer screw.
 - **Opening**: The bore in the router base, not the plate, limits the bit. The default opening sits just outside that bore, so the printed edge is never the surface nearest the bit even when the hole prints 0.1 to 0.3 mm small. A narrower opening gives small bits more support.
 - **Templet guides**: A templet guide clamps between the base and the plate. An opening wider than the guide's flange no longer clamps the guide.
-- **Measurements**: The defaults were measured on a stock Makita 454842-8 base protector, shared by the RT0700C, RT0701C and XTR01Z, except `Edge_Chamfer` and `Screw_Head_Recess`, which come from a third-party model of the stock plate.
+- **Measurements**: The defaults were measured on a stock Makita 454842-8 base protector, shared by the RT0700C, RT0701C and XTR01Z, except `Edge_Chamfer`, which comes from a third-party model of the stock plate. The head seat was measured by caliper on the stock screws and plate; `Screw_Head_Height` is a catalog value.
 
 ## Credits
 
