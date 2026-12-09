@@ -79,7 +79,7 @@ assert(Screw_Head_Diameter > Screw_Hole_Diameter, "Screw_Head_Diameter must be g
 assert(Screw_Head_Style == "flat" || Screw_Head_Style == "pan", "Screw_Head_Style must be flat or pan");
 assert(Screw_Head_Height > 0, "Screw_Head_Height must be greater than 0");
 assert(Screw_Head_Inset >= 0, "Screw_Head_Inset must not be negative");
-assert(seat_depth + min_wall <= Plate_Thickness, "Screw_Head_Inset leaves less than 1 mm of plate under the screw head seat");
+assert(seat_depth + min_wall <= Plate_Thickness, "Less than 1 mm of plate under the screw head seat: reduce Screw_Head_Inset or Screw_Head_Height, or increase Plate_Thickness");
 assert(Edge_Chamfer >= 0, "Edge_Chamfer must not be negative");
 assert(2 * Edge_Chamfer < Plate_Thickness, "Edge_Chamfer is too large for Plate_Thickness");
 assert(farthest_head_edge + edge_margin <= Plate_Diameter / 2, "Screw heads must lie at least 1 mm inside Plate_Diameter and its chamfer");
@@ -102,7 +102,7 @@ module Blank() {
 }
 
 module FlatHeadSeat() {
-  if (mouth_depth > 0) {
+  if (mouth_depth >= 0) {
     translate([0, 0, -epsilon]) cylinder(d = mouth_diameter, h = mouth_depth + epsilon);
   }
   translate([0, 0, mouth_depth]) cylinder(d1 = mouth_diameter, d2 = Screw_Hole_Diameter, h = cone_height);

@@ -104,6 +104,7 @@ class MakitaRouterBasePlateTestCase(unittest.TestCase):
             ({"Screw_Head_Inset": -1}, "must not be negative"),
             ({"Screw_Head_Inset": 4}, "under the screw head seat"),
             ({"Screw_Head_Inset": 3, **PAN}, "under the screw head seat"),
+            ({"Screw_Head_Height": 4.5, **PAN}, "reduce Screw_Head_Inset or Screw_Head_Height"),
             ({"Screw_Head_Height": 0}, "must be greater than 0"),
             ({"Screw_Head_Style": '"button"'}, "must be flat or pan"),
             ({"Flat_Distance": 23.25}, "inside the flat"),

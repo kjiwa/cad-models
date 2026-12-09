@@ -47,8 +47,8 @@ A 3D-printable replacement base plate for a Makita trim router (RT0700C, RT0701C
 ## Printing
 
 - **Material**: PETG; the plate sits against the router base and takes screw clamp load.
-- **Orientation**: Workpiece face on the bed, no supports required.
-- **Screws**: At the defaults the stock M4x10 countersunk screws engage the router base as they do with the stock plate. A thicker plate or a deeper `Screw_Head_Inset` needs a longer screw.
+- **Orientation**: Workpiece face on the bed, no supports required. The floor of a pan-head counterbore prints as a bridge, so trim any sag before seating the screws.
+- **Screws**: At the defaults the stock M4x10 countersunk screws engage the router base as they do with the stock plate. A thicker plate or a deeper `Screw_Head_Inset` needs a longer screw. For pan, button and socket cap screws, set `Screw_Head_Diameter` and `Screw_Head_Height` to your screw: the defaults describe the stock flat head, and a taller head left at 2.2 stands proud of the workpiece face. Their length excludes the head. At the default thickness and inset, a length near 9.5 minus `Screw_Head_Height` engages the router base like the stock screws; a much longer screw can bottom out.
 - **Opening**: The bore in the router base, not the plate, limits the bit. The default opening sits just outside that bore, so the printed edge is never the surface nearest the bit even when the hole prints 0.1 to 0.3 mm small. A narrower opening gives small bits more support.
 - **Templet guides**: A templet guide clamps between the base and the plate. An opening wider than the guide's flange no longer clamps the guide.
 - **Measurements**: The defaults were measured on a stock Makita 454842-8 base protector, shared by the RT0700C, RT0701C and XTR01Z, except `Edge_Chamfer`, which comes from a third-party model of the stock plate. The head seat was measured by caliper on the stock screws and plate; `Screw_Head_Height` is a catalog value.
