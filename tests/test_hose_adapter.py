@@ -90,6 +90,22 @@ class HoseAdapterTestCase(unittest.TestCase):
         with self.assertRaisesRegex(RuntimeError, "printable without supports"):
             render(**{**xjp03_params(), "Taper_Length": 10})
 
+    def test_socket_that_narrows_toward_its_mouth_is_refused(self):
+        for port in ("Tool_Port", "Vacuum_Port"):
+            with self.subTest(port), self.assertRaisesRegex(RuntimeError, "narrows toward its mouth"):
+                render(**{**xjp03_params(), f"{port}_Base_Diameter": 30})
+
+    def test_port_taper_past_45_degrees_is_refused(self):
+        for port in ("Tool_Port", "Vacuum_Port"):
+            with self.subTest(port), self.assertRaisesRegex(RuntimeError, "taper is too steep"):
+                render(**{f"{port}_Base_Diameter": 60, f"{port}_Base_Distance": 5})
+
+    def test_every_preset_sets_the_same_parameters(self):
+        with open(os.path.join(MODEL_DIR, "hose_adapter.json")) as f:
+            presets = json.load(f)["parameterSets"]
+        for name, values in presets.items():
+            self.assertEqual(set(values), set(presets["Makita_XJP03"]), name)
+
 
 if __name__ == "__main__":
     unittest.main()

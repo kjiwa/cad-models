@@ -88,6 +88,12 @@ assert(Wall_Thickness > 0, "Wall_Thickness must be positive");
 assert(End_Length > lead_in, "End_Length is too short");
 assert(Tool_Port_Base_Diameter == 0 || Tool_Port_Base_Distance > 0, "Tool_Port_Base_Distance must be positive");
 assert(Vacuum_Port_Base_Diameter == 0 || Vacuum_Port_Base_Distance > 0, "Vacuum_Port_Base_Distance must be positive");
+assert(!is_over(tool_port) || port_slope(tool_port) >= 0,
+       "Tool_Port socket narrows toward its mouth, so raise Tool_Port_Base_Diameter");
+assert(!is_over(vacuum_port) || port_slope(vacuum_port) >= 0,
+       "Vacuum_Port socket narrows toward its mouth, so raise Vacuum_Port_Base_Diameter");
+assert(abs(port_slope(tool_port)) <= 2, "Tool_Port taper is too steep to print without supports");
+assert(abs(port_slope(vacuum_port)) <= 2, "Vacuum_Port taper is too steep to print without supports");
 assert(!is_over(tool_port) || Tool_Port_Base_Diameter == 0 || End_Length <= Tool_Port_Base_Distance,
        "End_Length runs past Tool_Port_Base_Distance");
 assert(!is_over(vacuum_port) || Vacuum_Port_Base_Diameter == 0 || End_Length <= Vacuum_Port_Base_Distance,

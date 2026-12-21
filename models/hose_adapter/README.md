@@ -53,7 +53,7 @@ Makita vacuums and dust extractors.
 - **Material**: PETG or ABS/ASA for impact and abrasion resistance.
 - **Orientation**: Upright on either end section, no supports required.
 - **Socket fit**: Sockets have no added clearance. A tapered port wedges into its socket, short of the stop ring
-  if the print comes out tight.
+  if the print comes out tight. A straight socket cannot wedge, so add about 0.3 mm to its port diameter.
 - **Walls**: 3 to 4 perimeters for solid walls without infill gaps.
 - **Layer Height**: 0.20 mm or 0.28 mm.
 
