@@ -18,9 +18,9 @@ Parametric, 3D-printable OpenSCAD models, each in its own directory under `model
 - `models/glock_front_sight_tool` — slide cap with a sight slot for aligning a Glock front sight
 - `models/heater_vent_switch_cover` — cover for a heater vent switch
 - `models/honda_chassis_plugs` — ribbed or finned caps for the open frame and pillion holder tubes of a Honda CB300R
+- `models/hose_adapter` — dust port adapter between tools and vacuum hoses, with plug or socket ends
 - `models/keyhole_router_template` — router template for hanging slots in frames and other workpieces
 - `models/knob` — fluted or knurled knob with a captive nut pocket, for stop blocks and miter gauge handles
-- `models/makita_hose_adapter` — dust extraction hose adapter for Makita tools
 - `models/makita_router_base_plate` — trim router base plate with a wider bit opening, for Makita RT0700C, RT0701C and XTR01Z
 - `models/miter_clamp_spacer` — corner spacer for clamping mitered frames
 - `models/motorcycle_mirror_extension` — riser that moves a motorcycle mirror up and out, with an insert-ready or direct M10 thread

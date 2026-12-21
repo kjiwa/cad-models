@@ -14,8 +14,8 @@ import customizer  # noqa: E402
 MODEL_NOUNS = {
     "bora_centipede_riser": "Riser",
     "entryway_table": "Entryway",
+    "hose_adapter": "Hose",
     "keyhole_router_template": "Keyhole",
-    "makita_hose_adapter": "Makita",
     "makita_router_base_plate": "Makita",
     "razor_blade_dispenser": "Razor",
     "ryobi_40v_battery_holder": "Ryobi",
