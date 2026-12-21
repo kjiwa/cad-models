@@ -1,0 +1,44 @@
+{
+    "parameterSets": {
+        "Makita_XJP03": {
+            "Tool_Port_Fit": "over",
+            "Tool_Port_Diameter": "30.65",
+            "Tool_Port_Base_Diameter": "31.5",
+            "Tool_Port_Base_Distance": "21",
+            "Vacuum_Port_Fit": "over",
+            "Vacuum_Port_Diameter": "44.2",
+            "Vacuum_Port_Base_Diameter": "45.3",
+            "Vacuum_Port_Base_Distance": "41",
+            "Wall_Thickness": "2",
+            "End_Length": "20",
+            "Taper_Length": "12"
+        },
+        "Ryobi_P411": {
+            "Tool_Port_Fit": "inside",
+            "Tool_Port_Diameter": "31.5",
+            "Tool_Port_Base_Diameter": "0",
+            "Tool_Port_Base_Distance": "20",
+            "Vacuum_Port_Fit": "inside",
+            "Vacuum_Port_Diameter": "37",
+            "Vacuum_Port_Base_Diameter": "0",
+            "Vacuum_Port_Base_Distance": "20",
+            "Wall_Thickness": "2",
+            "End_Length": "20",
+            "Taper_Length": "10"
+        },
+        "Kreg_K4": {
+            "Tool_Port_Fit": "inside",
+            "Tool_Port_Diameter": "30.5",
+            "Tool_Port_Base_Diameter": "0",
+            "Tool_Port_Base_Distance": "20",
+            "Vacuum_Port_Fit": "inside",
+            "Vacuum_Port_Diameter": "37",
+            "Vacuum_Port_Base_Diameter": "0",
+            "Vacuum_Port_Base_Distance": "20",
+            "Wall_Thickness": "2",
+            "End_Length": "20",
+            "Taper_Length": "10"
+        }
+    },
+    "fileFormatVersion": "1"
+}
