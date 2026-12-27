@@ -12,7 +12,7 @@ import sys
 from collections import namedtuple
 
 REPO_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
-SOURCE_DIRS = ("models", "lib/pegboard", "lib/peglock")
+SOURCE_DIRS = ("models", "lib/flower_garden", "lib/pegboard", "lib/peglock")
 EXCLUDED_DIRS = {"build", "dist"}
 SUBMODULE_DIRS = ("lib/BOSL2", "lib/threads-scad")
 MAX_DEPTH = 4

@@ -1,0 +1,12 @@
+{
+    "parameterSets": {
+        "Wood_Peg": {
+            "Part": "peg",
+            "Collar_Depth": "0"
+        },
+        "Wood_Socket": {
+            "Part": "socket"
+        }
+    },
+    "fileFormatVersion": "1"
+}
