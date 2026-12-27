@@ -13,6 +13,8 @@ Parametric, 3D-printable OpenSCAD models, each in its own directory under `model
 - `models/curtain_rod_mounting_plate` — mounting plate for curtain rod brackets
 - `models/daisy_optic_bracket` — split clamp that holds an optic rail above a blaster rail, with lugs for the rail cross-slots
 - `models/entryway_table` — plywood entryway table with angled legs
+- `models/flower_garden_fit_gauge` — sockets and pegs in stepped sizes for tuning the fit of Flower Garden toy parts
+- `models/flower_garden_insert` — screw-held repair peg and wood socket bushing for the Flower Garden toy
 - `models/french_cleat_router_template` — router template for cutting a French cleat, with optional dog-bone corner reliefs
 - `models/garage_door_rail_end_cap` — TPU bumper cap for a garage door rail end
 - `models/glock_front_sight_tool` — slide cap with a sight slot for aligning a Glock front sight
@@ -48,7 +50,7 @@ Requires [OpenSCAD](https://openscad.org/) 2021.01 or later and Python 3. A rece
 faster: its Manifold backend renders in under a second what 2021.01 takes close to a minute to render. `make bundle` and
 `make dist` also need [uv](https://docs.astral.sh/uv/) and a snapshot new enough for `onescad --verify`.
 
-Models import the libraries in `lib/` (BOSL2, threads-scad, peglock, pegboard). `make setup` symlinks them into the
+Models import the libraries in `lib/` (BOSL2, threads-scad, peglock, pegboard, flower_garden). `make setup` symlinks them into the
 OpenSCAD user library directory once: `~/Documents/OpenSCAD/libraries` on macOS, `~/.local/share/OpenSCAD/libraries`
 on Linux. To use another location, set `OPENSCADPATH` to a directory containing them, for example
 `OPENSCADPATH=$PWD/lib openscad ...`.
@@ -101,6 +103,8 @@ licenses and are not covered by this repository's LICENSE:
 
 - `lib/BOSL2` ([BelfrySCAD/BOSL2](https://github.com/BelfrySCAD/BOSL2)) — BSD-2-Clause
 - `lib/threads-scad` ([rcolyer/threads-scad](https://github.com/rcolyer/threads-scad)) — CC0-1.0
+- `lib/flower_garden` and the `models/flower_garden_*` models fit the Doloowee Flower Garden building set; only the peg
+  and socket dimensions are reproduced, and the models are not affiliated with Doloowee
 - `lib/peglock`, `models/peglock_attachment`, `models/wall_bit_holder`, `models/wall_holder`, `models/wall_hook`, `models/wall_magnet_mount`, and `models/wall_shotgun_shell_holder` interface with Sy's Peglock modular pegboard mounting
   system, [CC BY-SA](https://creativecommons.org/licenses/by-sa/4.0/) ([Printables 249871](https://www.printables.com/model/249871)); only the mounting interface is reused, credited here
 - `models/closet_pole_socket` is derived from the [AtHome Pole Socket](https://www.printables.com/model/78232-athome-pole-socket) by William A. Adams,

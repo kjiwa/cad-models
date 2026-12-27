@@ -1,0 +1,123 @@
+"""Every flower_garden part has the set's peg and socket: a four-rib taper and its matching cone."""
+
+import glob
+import math
+import os
+import shutil
+import sys
+import unittest
+
+REPO_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+sys.path.insert(0, os.path.join(REPO_ROOT, "scripts"))
+sys.path.insert(0, os.path.dirname(__file__))
+
+from geometry_fingerprint import render_triangles  # noqa: E402
+from mesh_probe import contains  # noqa: E402
+
+SHOULDER, TIP, PEG_LENGTH, MOUTH = 9, 8, 13, 9
+SOCKET_DEPTH = PEG_LENGTH + 1
+TOL = 0.15
+FIT_STEP = 0.2
+OFFSETS = [(i - 2) * FIT_STEP for i in range(5)]
+S = math.sqrt(0.5)
+
+# Lying gauge pegs rest on their two lower rib crests, so the axis drops toward the tip.
+TILT = math.atan((SHOULDER - TIP) / 2 / PEG_LENGTH * S)
+LYING_AXIS = (0, math.cos(TILT), -math.sin(TILT))
+LYING_UP = (0, math.sin(TILT), math.cos(TILT))
+
+
+def _lying_ribs():
+    return [tuple(a * S * (1, 0, 0)[i] + b * S * LYING_UP[i] for i in range(3)) for a in (1, -1) for b in (1, -1)]
+
+
+SQUARE_RIBS = [(1, 0, 0), (0, 1, 0), (-1, 0, 0), (0, -1, 0)]
+
+
+def _peg(origin, axis, ribs, length=PEG_LENGTH, fit=0):
+    return {"origin": origin, "axis": axis, "ribs": ribs, "length": length, "fit": fit}
+
+
+def _socket(origin, axis, fit=0):
+    return {"origin": origin, "axis": axis, "fit": fit}
+
+
+def _gauge_pegs():
+    pegs = [
+        _peg(((i - 2) * 14, -0.15, (SHOULDER + fit) / 2 * S), LYING_AXIS, _lying_ribs(), fit=fit)
+        for i, fit in enumerate(OFFSETS)
+    ]
+    return pegs + [_peg((0, -26, 15), (0, 0, 1), SQUARE_RIBS)]
+
+
+# (model, parameters, pegs, sockets); add a row for each new flower_garden part.
+PARTS = [
+    (
+        "flower_garden_fit_gauge",
+        {},
+        _gauge_pegs(),
+        [_socket(((i - 2) * 14, 28, SOCKET_DEPTH), (0, 0, -1), fit) for i, fit in enumerate(OFFSETS)],
+    ),
+    ("flower_garden_insert", {}, [_peg((0, 0, 9.6), (0, 0, 1), SQUARE_RIBS, length=8.95)], []),
+    ("flower_garden_insert", {"Part": '"socket"'}, [], [_socket((0, 0, 0), (0, 0, 1))]),
+]
+
+
+def render(model, params):
+    scad = os.path.join(REPO_ROOT, "models", model, f"{model}.scad")
+    return render_triangles(scad, {"$fn": "32", **params}, openscadpath=os.path.join(REPO_ROOT, "lib"))
+
+
+def point(origin, axis, along, direction, radius):
+    return tuple(origin[i] + along * axis[i] + radius * direction[i] for i in range(3))
+
+
+def between(a, b):
+    """Unit vector halfway between two perpendicular unit vectors."""
+    return tuple((a[i] + b[i]) * S for i in range(3))
+
+
+@unittest.skipUnless(shutil.which("openscad"), "openscad binary not found on PATH")
+class FlowerGardenInterfaceTestCase(unittest.TestCase):
+    def assertPeg(self, tris, peg):
+        for along in (1.0, peg["length"] - 1.0):
+            radius = (SHOULDER + peg["fit"] - (SHOULDER - TIP) * along / PEG_LENGTH) / 2
+            for rib in peg["ribs"]:
+                at = lambda r: point(peg["origin"], peg["axis"], along, rib, r)  # noqa: E731
+                self.assertTrue(contains(tris, at(radius - TOL)), f"rib {rib} is short at {along}")
+                self.assertFalse(contains(tris, at(radius + TOL)), f"rib {rib} is proud at {along}")
+            gap = between(*self._adjacent(peg["ribs"]))
+            self.assertFalse(contains(tris, point(peg["origin"], peg["axis"], along, gap, radius - 0.5)), f"no rib gap at {along}")
+
+    @staticmethod
+    def _adjacent(ribs):
+        first = ribs[0]
+        second = next(r for r in ribs[1:] if abs(sum(a * b for a, b in zip(first, r))) < 1e-6)
+        return first, second
+
+    def assertSocket(self, tris, socket):
+        for along in (1.0, SOCKET_DEPTH - 0.5):
+            radius = (MOUTH + socket["fit"] - (SHOULDER - TIP) * along / PEG_LENGTH) / 2
+            for direction in SQUARE_RIBS:
+                at = lambda r: point(socket["origin"], socket["axis"], along, direction, r)  # noqa: E731
+                self.assertFalse(contains(tris, at(radius - TOL)), f"bore is tight at {along}")
+                self.assertTrue(contains(tris, at(radius + TOL)), f"bore is loose at {along}")
+
+    def test_every_part_has_a_row(self):
+        models = {os.path.basename(p) for p in glob.glob(os.path.join(REPO_ROOT, "models", "flower_garden_*"))}
+        self.assertTrue(models, "no flower_garden models")
+        self.assertEqual(models, {model for model, *_ in PARTS})
+
+    def test_pegs_and_sockets_match_the_interface(self):
+        for model, params, pegs, sockets in PARTS:
+            tris = render(model, params)
+            for i, peg in enumerate(pegs):
+                with self.subTest(model=model, params=params, peg=i):
+                    self.assertPeg(tris, peg)
+            for i, socket in enumerate(sockets):
+                with self.subTest(model=model, params=params, socket=i):
+                    self.assertSocket(tris, socket)
+
+
+if __name__ == "__main__":
+    unittest.main()
