@@ -8,7 +8,7 @@ Compatible with the Doloowee Flower Garden building set; not affiliated with Dol
 
 - Ribbed taper peg with an axial screw hole and a shoulder disc. The screw gives the joint a steel core and its head forms the peg tip.
 - Collar that grips the stem, or none for screwing to wood.
-- Flanged socket bushing with the tapered bore, for a drilled hole.
+- Flanged socket bushing with the tapered bore and a closed floor, for a drilled hole.
 
 <!-- BEGIN GENERATED -->
 
@@ -77,4 +77,4 @@ Measure the screw and set `Screw_Length`, `Screw_Head_Diameter` and `Screw_Head_
 ## Wood
 
 - **Peg**: use the `Wood_Peg` preset and screw it to the part. The disc seats on the wood.
-- **Socket**: use the `Wood_Socket` preset, drill a 1/2 in hole and glue the bushing in with epoxy or cyanoacrylate. Wood glue does not hold PETG well. Pull test each insert before giving it to a child.
+- **Socket**: use the `Wood_Socket` preset, drill a 1/2 in hole at least 15 deep and glue the bushing in with epoxy or cyanoacrylate. Wood glue does not hold PETG well. Pull test each insert before giving it to a child.

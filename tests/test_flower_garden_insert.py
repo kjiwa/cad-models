@@ -89,7 +89,9 @@ class FlowerGardenInsertTestCase(unittest.TestCase):
         tris = preset("Wood_Socket")
         self.assertEqual(shell_count(tris), 1)
         self.assertAlmostEqual(size(tris)[0], 16, delta=0.1)
-        self.assertAlmostEqual(size(tris)[2], 14, delta=0.01)
+        self.assertAlmostEqual(size(tris)[2], 15, delta=0.01)
+        self.assertTrue(contains(tris, (0, 0, 14.5)), "bushing has no floor")
+        self.assertFalse(contains(tris, (0, 0, 13.8)), "bore is short")
         radius = (12.7 - 0.2) / 2
         self.assertTrue(contains(tris, (radius - 0.15, 0, 7)), "bushing is narrow")
         self.assertFalse(contains(tris, (radius + 0.15, 0, 7)), "bushing does not fit the hole")
@@ -107,6 +109,7 @@ class FlowerGardenInsertTestCase(unittest.TestCase):
             ({"Screw_Engagement": 6}, "Screw_Engagement"),
             ({"Screw_Head_Diameter": 9}, "Screw_Head_Diameter"),
             ({"Collar_Flare": 2}, "Collar wall"),
+            ({"Screw_Diameter": 4.4, "Screw_Engagement": 9}, "core wall"),
             ({"Part": '"socket"', "Bushing_Diameter": 11}, "wall"),
         ]
         for params, message in cases:

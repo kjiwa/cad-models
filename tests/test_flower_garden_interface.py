@@ -47,7 +47,7 @@ def _gauge_pegs():
         _peg(((i - 2) * 14, -0.15, (SHOULDER + fit) / 2 * S), LYING_AXIS, _lying_ribs(), fit=fit)
         for i, fit in enumerate(OFFSETS)
     ]
-    return pegs + [_peg((0, -26, 15), (0, 0, 1), SQUARE_RIBS)]
+    return pegs + [_peg(((i - 2) * 14, -23, 15), (0, 0, 1), SQUARE_RIBS, fit=fit) for i, fit in enumerate(OFFSETS)]
 
 
 # (model, parameters, pegs, sockets); add a row for each new flower_garden part.

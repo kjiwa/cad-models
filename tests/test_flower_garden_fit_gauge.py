@@ -17,6 +17,7 @@ SCAD = os.path.join(REPO_ROOT, "models", "flower_garden_fit_gauge", "flower_gard
 PITCH = 14
 BAR_Y, BAR_WIDTH, BAR_HEIGHT = 28, 14, 14
 HANDLE_DEPTH = 10
+PAD_Y, PAD_DEPTH = -23, 20
 STEP = 0.2
 S = math.sqrt(0.5)
 TILT = math.atan(0.5 / 13 * S)
@@ -90,7 +91,7 @@ class FlowerGardenFitGaugeTestCase(unittest.TestCase):
 
     def test_notch_count_marks_each_station(self):
         tris = render()
-        for name, face, z in (("socket", BAR_Y - BAR_WIDTH / 2, 7), ("peg", -HANDLE_DEPTH, 4)):
+        for name, face, z in (("socket", BAR_Y - BAR_WIDTH / 2, 7), ("peg", -HANDLE_DEPTH, 4), ("upright peg", PAD_Y - PAD_DEPTH / 2, 1)):
             for i in range(5):
                 xs = [station(i) - 5 + k * 0.1 + 0.05 for k in range(100)]
                 open_ = [not contains(tris, (x, face + 0.4, z)) for x in xs]
@@ -98,8 +99,8 @@ class FlowerGardenFitGaugeTestCase(unittest.TestCase):
                 with self.subTest(body=name, station=i):
                     self.assertEqual(notches, i + 1)
 
-    def test_bar_snap_peg_and_each_peg_are_separate_pieces(self):
-        self.assertEqual(shell_count(render()), 7)
+    def test_bar_and_each_peg_are_separate_pieces(self):
+        self.assertEqual(shell_count(render()), 11)
 
 
 if __name__ == "__main__":

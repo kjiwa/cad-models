@@ -71,6 +71,8 @@ edge_rounding = 0.6;
 entry_chamfer = 0.5;
 min_peg_length = 6;
 min_wall = 1.2;
+min_core_wall = 1;
+floor_thickness = 1;
 join = 0.01;
 
 peg_length = Screw_Length - Screw_Engagement - Shoulder_Thickness;
@@ -84,7 +86,7 @@ module Check_Peg() {
   assert(peg_length >= min_peg_length, "Screw_Length is too short: the printed peg would be under 6");
   assert(peg_length + Screw_Head_Height <= PEG_LENGTH, "Peg and screw head must fit within the 13 nominal peg length");
   assert(Screw_Head_Diameter < fg_peg_diameter(peg_length, Peg_Fit), "Screw_Head_Diameter must be smaller than the peg tip");
-  assert(screw_hole < fg_peg_diameter(peg_length, Peg_Fit) - 2 * PEG_RIB_HEIGHT, "Screw_Diameter is too large for the peg core");
+  assert((fg_peg_diameter(peg_length, Peg_Fit) - 2 * PEG_RIB_HEIGHT - screw_hole) / 2 >= min_core_wall, "Screw_Diameter is too large: the peg core wall would be under 1");
   assert(Shoulder_Thickness >= edge_rounding, "Shoulder_Thickness must be at least the edge rounding");
   assert(Shoulder_Diameter >= PEG_SHOULDER_DIAMETER + 2 * edge_rounding, "Shoulder_Diameter is too small for the peg");
   assert(Collar_Flare >= 0, "Collar_Flare must not be negative");
@@ -121,15 +123,15 @@ module Peg() {
   }
 }
 
-// Flange and socket mouth on the bed
+// Flange and socket mouth on the bed; the floor keeps glue out of the bore
 module Socket() {
   Check_Socket();
   difference() {
     union() {
       cyl(d = Flange_Diameter, h = Flange_Thickness, rounding1 = edge_rounding, anchor = BOTTOM);
-      cyl(d = bushing, h = SOCKET_DEPTH, chamfer2 = entry_chamfer, anchor = BOTTOM);
+      cyl(d = bushing, h = SOCKET_DEPTH + floor_thickness, chamfer2 = entry_chamfer, anchor = BOTTOM);
     }
-    fg_socket(fit = Socket_Fit);
+    fg_socket(fit = Socket_Fit, depth = SOCKET_DEPTH - SOCKET_OVERCUT);
   }
 }
 

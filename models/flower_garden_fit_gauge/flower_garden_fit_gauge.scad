@@ -3,7 +3,8 @@ include <flower_garden/flower_garden.scad>
 
 /**
  * Fit gauge for the Doloowee Flower Garden peg and socket: a bar of five tapered sockets,
- * five lying pegs on handles and one upright peg for a snap test. Each station steps the
+ * five lying pegs on handles and five upright pegs on pads. A peg's printed size depends on
+ * its orientation, so read the set that matches how the part will print. Each station steps the
  * diameter by Fit_Step around nominal and carries one to five notches, three being nominal.
  * Print as modeled, without supports. All dimensions are in millimeters.
  */
@@ -12,7 +13,7 @@ include <flower_garden/flower_garden.scad>
 // Diameter step between neighboring sockets and between neighboring pegs
 Fit_Step = 0.2;
 
-// Length of the stem under the upright snap test peg
+// Length of the stem under each upright peg
 Stem_Length = 12;
 
 /* [Hidden] */
@@ -28,10 +29,11 @@ handle_depth = 10;
 handle_height = 9;
 handle_rounding = 1;
 peg_overlap = 0.15;
-pad_position = -26;
-pad_diameter = 24;
+pad_position = -23;
+pad_width = 12.5;
+pad_depth = 20;
 pad_height = 3;
-pad_rounding = 1.5;
+pad_rounding = 0.5;
 notch_width = 1;
 notch_depth = 0.8;
 notch_pitch = 2;
@@ -91,12 +93,19 @@ module Peg_Keys() {
   for (i = [0:stations - 1]) translate([station_x(i), 0, 0]) Peg_Key(i);
 }
 
-module Snap_Peg() {
-  cyl(d = pad_diameter, h = pad_height, rounding2 = pad_rounding, anchor = BOTTOM);
+module Upright_Peg(i) {
+  difference() {
+    cuboid([pad_width, pad_depth, pad_height], rounding = pad_rounding, except = BOTTOM, anchor = BOTTOM);
+    translate([0, -pad_depth / 2, 0]) Notches(i + 1, pad_height);
+  }
   up(pad_height) fg_stem(Stem_Length);
-  up(pad_height + Stem_Length) fg_peg();
+  up(pad_height + Stem_Length) fg_peg(fit = station_fit(i));
+}
+
+module Upright_Pegs() {
+  for (i = [0:stations - 1]) translate([station_x(i), pad_position, 0]) Upright_Peg(i);
 }
 
 translate([0, bar_position, 0]) Socket_Bar();
 Peg_Keys();
-translate([0, pad_position, 0]) Snap_Peg();
+Upright_Pegs();
