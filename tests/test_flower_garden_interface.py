@@ -58,7 +58,7 @@ PARTS = [
         _gauge_pegs(),
         [_socket(((i - 2) * 14, 28, SOCKET_DEPTH), (0, 0, -1), fit) for i, fit in enumerate(OFFSETS)],
     ),
-    ("flower_garden_insert", {}, [_peg((0, 0, 9.6), (0, 0, 1), SQUARE_RIBS, length=8.95)], []),
+    ("flower_garden_insert", {}, [_peg((0, 0, 9.6), (0, 0, 1), SQUARE_RIBS)], []),
     ("flower_garden_insert", {"Part": '"socket"'}, [], [_socket((0, 0, 0), (0, 0, 1))]),
 ]
 

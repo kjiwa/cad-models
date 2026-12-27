@@ -3,9 +3,10 @@ include <flower_garden/flower_garden.scad>
 
 /**
  * Screw-held peg and glued socket bushing for the Doloowee Flower Garden set. The peg repairs a
- * snapped stem, or with no collar screws to a wooden part. The screw head sits on the peg tip
- * and forms the end of the peg. The socket glues into a hole drilled in wood. Print as modeled,
- * without supports. All dimensions are in millimeters.
+ * snapped stem, or with no collar mounts on a wooden part. Its screw comes from the other side,
+ * down the stem's socket or through the wood, and threads into a pilot hole in the peg. The
+ * socket glues into a hole drilled in wood. Print as modeled, without supports. All dimensions
+ * are in millimeters.
  */
 
 /* [Part] */
@@ -32,20 +33,11 @@ Shoulder_Diameter = 13;
 Shoulder_Thickness = 1.6;
 
 /* [Screw] */
-// Screw thread diameter (3.5 for a #6 screw)
-Screw_Diameter = 3.5;
+// Screw thread diameter (2.9 for a #4 screw)
+Screw_Diameter = 2.9;
 
-// Screw length under the head (19.05 for 3/4 in)
-Screw_Length = 19.05;
-
-// Depth the screw enters the stem or wood
-Screw_Engagement = 8.5;
-
-// Screw head diameter, measured on the screw used
-Screw_Head_Diameter = 7;
-
-// Screw head height, measured on the screw used
-Screw_Head_Height = 2.4;
+// Length of screw that sticks out of the stem end or the wood, measured with the screw in place
+Screw_Protrusion = 10.5;
 
 /* [Socket] */
 // Bushing outer diameter (12.7 for a 1/2 in drilled hole)
@@ -63,30 +55,35 @@ Flange_Thickness = 1.2;
 /* [Hidden] */
 $fn = 64;
 
-screw_clearance = 0.4;
+// Pilot hole as a share of the thread diameter, for a screw that forms its own thread
+pilot_ratio = 0.85;
+pilot_margin = 1;
+tip_wall = 1.2;
 glue_clearance = 0.2;
-// One layer left across the screw hole so the stem seat prints as a plain bridge; the screw pierces it
+// One layer left across the pilot hole so the stem seat prints as a plain bridge; the screw pierces it
 bridge_skin = 0.2;
 edge_rounding = 0.6;
 entry_chamfer = 0.5;
-min_peg_length = 6;
 min_wall = 1.2;
 min_core_wall = 1;
 floor_thickness = 1;
 join = 0.01;
 
-peg_length = Screw_Length - Screw_Engagement - Shoulder_Thickness;
-screw_hole = Screw_Diameter + screw_clearance;
+pilot = Screw_Diameter * pilot_ratio;
+pilot_depth = Screw_Protrusion + pilot_margin;
 collar_bore = STEM_DIAMETER + Collar_Fit;
 bushing = Bushing_Diameter - glue_clearance;
 mouth = SOCKET_MOUTH_DIAMETER + Socket_Fit;
 
+module Check_Screw() {
+  core = fg_peg_diameter(max(0, pilot_depth - Shoulder_Thickness), Peg_Fit) - 2 * PEG_RIB_HEIGHT;
+  assert(Screw_Protrusion >= 2 * Screw_Diameter, "Screw_Protrusion must be at least 2 x Screw_Diameter for the thread to hold");
+  assert(pilot_depth <= Shoulder_Thickness + PEG_LENGTH - tip_wall, "Screw_Protrusion is too long: the screw would reach the peg tip");
+  assert((core - Screw_Diameter) / 2 >= min_core_wall, "Screw_Diameter is too large: the peg core wall would be under 1");
+}
+
 module Check_Peg() {
-  assert(Screw_Engagement >= 2 * Screw_Diameter, "Screw_Engagement must be at least 2 x Screw_Diameter");
-  assert(peg_length >= min_peg_length, "Screw_Length is too short: the printed peg would be under 6");
-  assert(peg_length + Screw_Head_Height <= PEG_LENGTH, "Peg and screw head must fit within the 13 nominal peg length");
-  assert(Screw_Head_Diameter < fg_peg_diameter(peg_length, Peg_Fit), "Screw_Head_Diameter must be smaller than the peg tip");
-  assert((fg_peg_diameter(peg_length, Peg_Fit) - 2 * PEG_RIB_HEIGHT - screw_hole) / 2 >= min_core_wall, "Screw_Diameter is too large: the peg core wall would be under 1");
+  Check_Screw();
   assert(Shoulder_Thickness >= edge_rounding, "Shoulder_Thickness must be at least the edge rounding");
   assert(Shoulder_Diameter >= PEG_SHOULDER_DIAMETER + 2 * edge_rounding, "Shoulder_Diameter is too small for the peg");
   assert(Collar_Flare >= 0, "Collar_Flare must not be negative");
@@ -109,17 +106,17 @@ module Peg_Body() {
   Collar();
   up(Collar_Depth) {
     cyl(d = Shoulder_Diameter, h = Shoulder_Thickness, rounding2 = edge_rounding, anchor = BOTTOM);
-    up(Shoulder_Thickness) fg_peg(length = peg_length, fit = Peg_Fit);
+    up(Shoulder_Thickness) fg_peg(fit = Peg_Fit);
   }
 }
 
-// Collar rim on the bed, peg up
+// Collar rim on the bed, peg up. The pilot hole opens on the seat and stops short of the tip.
 module Peg() {
   Check_Peg();
   skin = Collar_Depth > 0 ? bridge_skin : -join;
   difference() {
     Peg_Body();
-    up(Collar_Depth + skin) cyl(d = screw_hole, h = Shoulder_Thickness + peg_length - skin + join, anchor = BOTTOM);
+    up(Collar_Depth + skin) cyl(d = pilot, h = pilot_depth - skin, anchor = BOTTOM);
   }
 }
 

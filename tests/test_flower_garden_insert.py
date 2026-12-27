@@ -15,10 +15,11 @@ from mesh_probe import contains, shell_count  # noqa: E402
 
 MODEL_DIR = os.path.join(REPO_ROOT, "models", "flower_garden_insert")
 SCAD = os.path.join(MODEL_DIR, "flower_garden_insert.scad")
-PEG_LENGTH = 19.05 - 8.5 - 1.6
+PEG_LENGTH = 13
 COLLAR, DISC, DISC_RADIUS = 8, 1.6, 6.5
 BORE, FLARE = 9.2, 1
-HOLE_RADIUS = (3.5 + 0.4) / 2
+PILOT_RADIUS = 2.9 * 0.85 / 2
+PILOT_DEPTH = 10.5 + 1
 HEIGHT = COLLAR + DISC + PEG_LENGTH
 
 _cache = {}
@@ -45,21 +46,27 @@ def size(tris):
 
 @unittest.skipUnless(shutil.which("openscad"), "openscad binary not found on PATH")
 class FlowerGardenInsertTestCase(unittest.TestCase):
-    def test_default_peg_length_follows_the_screw(self):
+    def test_default_is_a_full_length_peg_in_one_piece(self):
         tris = render()
         self.assertAlmostEqual(size(tris)[2], HEIGHT, delta=0.01)
-        self.assertAlmostEqual(PEG_LENGTH, 8.95)
-        self.assertEqual(shell_count(tris), 1)
+        self.assertEqual(shell_count(tris), 2, "expected the outer surface and the pilot hole sealed by the seat skin")
 
-    def test_screw_hole_runs_from_the_seat_skin_to_the_tip(self):
+    def test_pilot_hole_runs_from_the_seat_skin_and_stops_short_of_the_tip(self):
         tris = render()
         self.assertTrue(contains(tris, (0, 0, COLLAR + 0.1)), "seat skin is missing")
         self.assertFalse(contains(render(Collar_Depth=0), (0, 0, 0.05)), "wood peg hole is blocked")
-        for z in (COLLAR + 0.3, COLLAR + 0.8, COLLAR + DISC + 0.1, COLLAR + DISC + 5, HEIGHT - 0.1):
+        for z in (COLLAR + 0.3, COLLAR + DISC + 0.1, COLLAR + PILOT_DEPTH - 0.2):
             with self.subTest(z=z):
-                for x in (0, HOLE_RADIUS - 0.15):
-                    self.assertFalse(contains(tris, (x, 0, z)), "screw hole is blocked")
-                self.assertTrue(contains(tris, (HOLE_RADIUS + 0.15, 0, z)), "screw hole is too wide")
+                for x in (0, PILOT_RADIUS - 0.1):
+                    self.assertFalse(contains(tris, (x, 0, z)), "pilot hole is blocked")
+                self.assertTrue(contains(tris, (PILOT_RADIUS + 0.1, 0, z)), "pilot hole is too wide")
+        for z in (COLLAR + PILOT_DEPTH + 0.2, HEIGHT - 0.6):
+            self.assertTrue(contains(tris, (0, 0, z)), "peg tip is open")
+
+    def test_pilot_depth_follows_the_screw_protrusion(self):
+        tris = render(Screw_Protrusion=8)
+        self.assertFalse(contains(tris, (0, 0, COLLAR + 8.8)), "pilot hole is short")
+        self.assertTrue(contains(tris, (0, 0, COLLAR + 9.2)), "pilot hole is deep")
 
     def test_collar_bore_grips_the_stem(self):
         tris = render()
@@ -104,12 +111,10 @@ class FlowerGardenInsertTestCase(unittest.TestCase):
 
     def test_out_of_range_values_are_refused(self):
         cases = [
-            ({"Screw_Length": 12}, "Screw_Length"),
-            ({"Screw_Head_Height": 5}, "screw head"),
-            ({"Screw_Engagement": 6}, "Screw_Engagement"),
-            ({"Screw_Head_Diameter": 9}, "Screw_Head_Diameter"),
+            ({"Screw_Protrusion": 14}, "reach the peg tip"),
+            ({"Screw_Protrusion": 5}, "Screw_Protrusion"),
+            ({"Screw_Diameter": 5}, "core wall"),
             ({"Collar_Flare": 2}, "Collar wall"),
-            ({"Screw_Diameter": 4.4, "Screw_Engagement": 9}, "core wall"),
             ({"Part": '"socket"', "Bushing_Diameter": 11}, "wall"),
         ]
         for params, message in cases:
