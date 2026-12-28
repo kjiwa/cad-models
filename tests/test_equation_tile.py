@@ -28,6 +28,9 @@ KEY_THICKNESS = POCKET_DEPTH - 0.2
 LOBE_INSET = CONNECTOR_LENGTH / 2 - CONNECTOR_WIDTH / 2
 EDGE_POSITIONS = (-25, 25)
 EDGES = {"east": (1, 0), "north": (0, 1), "west": (-1, 0), "south": (0, -1)}
+GAUGE_STEP = 0.05
+GAUGE_STATIONS = (-15, 0, 15)
+GAUGE_FRONT, GAUGE_BACK = 2, 18
 
 _cache = {}
 
@@ -394,6 +397,40 @@ class EquationTileTestCase(unittest.TestCase):
                 x, y = lobe_center(edge, along, 1)
                 with self.subTest(edge=edge, along=along):
                     self.assertFalse(contains(tris, (x + shift[0], y + shift[1], KEY_THICKNESS / 2)))
+
+    def test_gauge_prints_two_bars_and_a_key_per_station(self):
+        tris = render(Part="gauge")
+        self.assertEqual(len(pieces(tris)), 2 + len(GAUGE_STATIONS))
+        low, high = z_range(tris)
+        self.assertAlmostEqual(low, 0, places=4)
+        self.assertAlmostEqual(high, THICKNESS - DEPTH, places=4)
+
+    def test_gauge_pockets_step_the_clearance_on_both_bars(self):
+        tris = render(Part="gauge")
+        z = 0.75 * POCKET_DEPTH
+        for side in (1, -1):
+            y = side * (GAUGE_FRONT + LOBE_INSET)
+            for i, x in enumerate(GAUGE_STATIONS):
+                radius = bisect(lambda t: contains(tris, (x + t, y, z)), 0, CONNECTOR_WIDTH)
+                with self.subTest(side=side, station=i):
+                    self.assertFalse(contains(tris, (x, y, z)))
+                    self.assertTrue(contains(tris, (x, y, POCKET_DEPTH + 0.3)))
+                    clearance = CONNECTOR_CLEARANCE + (i - 1) * GAUGE_STEP
+                    self.assertAlmostEqual(radius - CONNECTOR_WIDTH / 2, clearance, delta=0.015)
+
+    def test_gauge_stations_carry_one_to_three_notches(self):
+        tris = render(Part="gauge")
+        z = (THICKNESS - DEPTH) / 2
+        for side in (1, -1):
+            y = side * (GAUGE_BACK - 0.5)
+            for i, x in enumerate(GAUGE_STATIONS):
+                solid = [contains(tris, (x - 7 + 0.25 * k, y, z)) for k in range(57)]
+                notches = sum(1 for a, b in zip(solid, solid[1:]) if a and not b)
+                with self.subTest(side=side, station=i):
+                    self.assertEqual(notches, i + 1)
+
+    def test_gauge_ignores_the_tile_connector_count(self):
+        self.assertTrue(render(Part="gauge", Connector_Count=6))
 
 
 if __name__ == "__main__":
