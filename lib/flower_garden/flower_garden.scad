@@ -22,6 +22,7 @@ PEG_RIB_HEIGHT = 1;
 PEG_RIB_WIDTH = 2.5;
 PEG_ROOT_FILLET = 1;
 PEG_TIP_ROUNDING = 0.5;
+PEG_LYING_SINK = 0.15;
 STEM_ROOT_FILLET = 1;
 SOCKET_DEPTH = PEG_LENGTH + 1;
 SOCKET_MOUTH_CHAMFER = 0.5;
@@ -53,12 +54,39 @@ module fg_peg(length = PEG_LENGTH, fit = 0) {
   }
 }
 
+// Datum: bed at z = 0, standing on a face at y = 0 with the tip toward +Y. The axis drops toward the tip so both lower rib
+// crests lie on the bed, and the root sinks behind the face so the tilted shoulder joins it all round.
+module fg_lying_peg(length = PEG_LENGTH, fit = 0) {
+  lower_rib = 45;
+  root = fg_peg_diameter(0, fit);
+  slope = atan(PEG_TAPER / 2 * cos(lower_rib));
+  difference() {
+    translate([0, -PEG_LYING_SINK, root / 2 * cos(lower_rib)])
+      rotate([-slope, 0, 0]) rotate([-90, 0, 0]) rotate([0, 0, lower_rib]) fg_peg(length, fit);
+    cuboid([2 * root, 3 * length, root], anchor = TOP);
+  }
+}
+
 // Cutter. Datum: mouth plane at z = 0, axis on Z, floor toward +Z. Cuts slightly past both ends.
 module fg_socket(fit = 0, depth = SOCKET_DEPTH) {
   e = SOCKET_OVERCUT;
   c = SOCKET_MOUTH_CHAMFER;
   down(e) cyl(d1 = fg_socket_diameter(-e, fit), d2 = fg_socket_diameter(depth + e, fit), h = depth + 2 * e, anchor = BOTTOM);
   down(e) cyl(d1 = fg_socket_diameter(c, fit) + 2 * (c + e), d2 = fg_socket_diameter(c, fit), h = c + e, anchor = BOTTOM);
+}
+
+// Datum: axis on Y from y_floor to y_mouth, round below and flat at one radius toward +Z.
+module fg_bridged_cone(d_floor, d_mouth, y_floor, y_mouth) {
+  translate([0, (y_floor + y_mouth) / 2, 0])
+    teardrop(h = y_mouth - y_floor, d1 = d_floor, d2 = d_mouth, cap_h1 = d_floor / 2, cap_h2 = d_mouth / 2);
+}
+
+// Cutter for a bore printed parallel to the bed. Datum: mouth plane at y = 0, axis on Y, floor toward -Y, bed normal +Z. Cuts slightly past both ends.
+module fg_lying_socket(fit = 0, depth = SOCKET_DEPTH) {
+  e = SOCKET_OVERCUT;
+  c = SOCKET_MOUTH_CHAMFER;
+  fg_bridged_cone(fg_socket_diameter(depth + e, fit), fg_socket_diameter(-e, fit), -depth - e, e);
+  fg_bridged_cone(fg_socket_diameter(c, fit), fg_socket_diameter(c, fit) + 2 * (c + e), -c, e);
 }
 
 // Datum: foot at z = 0, axis on Z. The fillet spreads onto whatever the foot stands on.

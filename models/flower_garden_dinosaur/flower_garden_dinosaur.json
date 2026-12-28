@@ -1,0 +1,14 @@
+{
+    "parameterSets": {
+        "Tyrannosaurus": {
+            "Species": "tyrannosaurus"
+        },
+        "Triceratops": {
+            "Species": "triceratops"
+        },
+        "Sauropod": {
+            "Species": "sauropod"
+        }
+    },
+    "fileFormatVersion": "1"
+}

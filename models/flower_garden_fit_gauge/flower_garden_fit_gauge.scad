@@ -28,7 +28,6 @@ handle_width = 11;
 handle_depth = 10;
 handle_height = 9;
 handle_rounding = 1;
-peg_overlap = 0.15;
 pad_position = -23;
 pad_width = 12.5;
 pad_depth = 20;
@@ -64,14 +63,6 @@ module Socket_Bar() {
   }
 }
 
-// A peg on its two lower rib crests: the axis drops toward the tip so both crests lie on the bed
-module Lying_Peg(fit) {
-  lower_rib = 45;
-  slope = atan((PEG_SHOULDER_DIAMETER - PEG_TIP_DIAMETER) / 2 / PEG_LENGTH * cos(lower_rib));
-  translate([0, -peg_overlap, fg_peg_diameter(0, fit) / 2 * cos(lower_rib)])
-    rotate([-slope, 0, 0]) rotate([-90, 0, 0]) rotate([0, 0, lower_rib]) fg_peg(fit = fit);
-}
-
 // The handle's front face stops the peg at its shoulder
 module Handle(i) {
   difference() {
@@ -83,10 +74,7 @@ module Handle(i) {
 
 module Peg_Key(i) {
   Handle(i);
-  difference() {
-    Lying_Peg(station_fit(i));
-    cuboid([pitch, 3 * PEG_LENGTH, PEG_SHOULDER_DIAMETER], anchor = TOP);
-  }
+  fg_lying_peg(fit = station_fit(i));
 }
 
 module Peg_Keys() {
