@@ -27,6 +27,8 @@ _cache = {}
 
 
 def render(**params):
+    # Coarser than the default 0.5 to keep the suite fast; no test here depends on the sampling.
+    params = {"Curve_Resolution": 1, **params}
     key = tuple(sorted(params.items()))
     if key not in _cache:
         defines = {k: f'"{v}"' if isinstance(v, str) else str(v) for k, v in params.items()}
@@ -193,7 +195,7 @@ class EquationTileTestCase(unittest.TestCase):
         tris = render(**params)
         f = field_at(params)
         for side in (-1, 1):
-            x = side * (HALF - 0.5)
+            x = side * (HALF - 0.05)
             found = lone_crossings(f, lambda t: (x, t), 1, -HALF + 2, HALF - 2, 1.5)
             self.assertGreater(len(found), 3)
             for y in found:
@@ -248,6 +250,33 @@ class EquationTileTestCase(unittest.TestCase):
                     tris = render(**params)
                     reach = max(abs(p[axis]) for t in tris for p in t for axis in (0, 1))
                     self.assertAlmostEqual(reach, HALF, delta=0.01)
+
+    def test_line_reaches_the_tile_edge(self):
+        params = {"Window_Center_X": 6, "Window_Center_Y": 4}
+        tris = render(Style="line", **params)
+        f = field_at(params)
+        for side in (-1, 1):
+            x = side * (HALF - 0.05)
+            found = lone_crossings(f, lambda t: (x, t), 1, -HALF + 2, HALF - 2, 3)
+            self.assertGreater(len(found), 3)
+            for y in found:
+                with self.subTest(side=side, y=round(y, 2)):
+                    self.assertTrue(contains(tris, (x, y, MID_FIGURE)))
+
+    def test_no_field_strip_thinner_than_min_feature_lines_the_edge(self):
+        # The curve x = 0 runs 0.5 mm inside the left edge of this window.
+        params = {"Window_Center_X": 9.9, "Window_Center_Y": 10}
+        tris = render(**params)
+        f = field_at(params)
+        strip = [y for y in range(-40, 41, 5) if f(-HALF + 0.25, y) < 0 and clear_of_curve(f, -HALF + 3, y, 2)]
+        self.assertGreater(len(strip), 5)
+        for y in strip:
+            with self.subTest(y=y):
+                self.assertTrue(contains(tris, (-HALF + 0.25, y, MID_FIGURE)))
+
+    def test_window_without_a_figure_is_a_plain_tile(self):
+        tris = render(Equation="rings", Window_Span=1)
+        self.assertAlmostEqual(z_range(tris)[1], THICKNESS - DEPTH, places=4)
 
     def test_region_style_takes_a_min_feature_above_line_width(self):
         self.assertTrue(render(Min_Feature=2 * LINE_WIDTH))

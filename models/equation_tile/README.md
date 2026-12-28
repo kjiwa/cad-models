@@ -26,6 +26,8 @@ The stripes equation is not periodic, so no stripes tile repeats. Mirroring it l
 
 `Mosaic_NW`, `Mosaic_NE`, `Mosaic_SW` and `Mosaic_SE` are the four 100 mm tiles of a 200 mm picture centered on the origin. For a larger grid keep `Window_Span` and step `Window_Center_X` and `Window_Center_Y` by it.
 
+In the Line style the line along `x = 0` lies on the seam between the left and right tiles, and each half is dropped as narrower than `Min_Feature`. Set `Min_Feature` below half of `Line_Width` to keep it.
+
 <!-- BEGIN GENERATED -->
 
 ## Parameters

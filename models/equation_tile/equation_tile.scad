@@ -116,7 +116,8 @@ function traced_region(half = Window_Span / 2 + trace_margin / mm_per_unit) =
 curve_region = traced_region();
 
 module RawFigure() {
-  scale(mm_per_unit) translate([-Window_Center_X, -Window_Center_Y]) region(curve_region);
+  if (len(curve_region) > 0)
+    scale(mm_per_unit) translate([-Window_Center_X, -Window_Center_Y]) region(curve_region);
 }
 
 module StyledFigure() {
@@ -134,12 +135,39 @@ module CleanFigure() {
     offset(r = cleanup_radius) offset(r = -cleanup_radius) StyledFigure();
 }
 
-// Opened again because the clip leaves slivers along the tile edge.
+module TileOutline() {
+  square(Tile_Size, center = true);
+}
+
+// Drops what is narrower than Min_Feature. An opening would also round the corners on the tile edge.
+module KeepWide() {
+  intersection() {
+    children();
+    offset(r = 2 * cleanup_radius) offset(r = -cleanup_radius) children();
+  }
+}
+
+module ClippedFigure() {
+  intersection() {
+    CleanFigure();
+    TileOutline();
+  }
+}
+
+module ClippedField() {
+  difference() {
+    TileOutline();
+    KeepWide() ClippedFigure();
+  }
+}
+
+// The clip leaves slivers of figure and of field along the tile edge. The last three offsets clear
+// the zero-width strips that KeepWide leaves beside what it keeps.
 module Figure() {
-  offset(r = cleanup_radius) offset(r = -cleanup_radius)
-    intersection() {
-      CleanFigure();
-      square(Tile_Size, center = true);
+  offset(r = -join) offset(r = 2 * join) offset(r = -join)
+    difference() {
+      TileOutline();
+      KeepWide() ClippedField();
     }
 }
 
