@@ -13,6 +13,7 @@ sys.path.insert(0, os.path.dirname(__file__))
 
 from geometry_fingerprint import render_triangles  # noqa: E402
 from mesh_probe import contains  # noqa: E402
+from test_flower_garden_dinosaur import AXIS_Z, SPECIES  # noqa: E402
 
 SHOULDER, TIP, PEG_LENGTH, MOUTH = 9, 8, 13, 9
 SOCKET_DEPTH = PEG_LENGTH + 1
@@ -32,14 +33,16 @@ def _lying_ribs():
 
 
 SQUARE_RIBS = [(1, 0, 0), (0, 1, 0), (-1, 0, 0), (0, -1, 0)]
+# A socket whose axis is parallel to the bed, running along Y: sideways, the bed normal and down.
+LYING_PROBES = [(1, 0, 0), (0, 0, 1), (-1, 0, 0), (0, 0, -1)]
 
 
 def _peg(origin, axis, ribs, length=PEG_LENGTH, fit=0):
     return {"origin": origin, "axis": axis, "ribs": ribs, "length": length, "fit": fit}
 
 
-def _socket(origin, axis, fit=0):
-    return {"origin": origin, "axis": axis, "fit": fit}
+def _socket(origin, axis, fit=0, probes=SQUARE_RIBS):
+    return {"origin": origin, "axis": axis, "fit": fit, "probes": probes}
 
 
 def _gauge_pegs():
@@ -48,6 +51,17 @@ def _gauge_pegs():
         for i, fit in enumerate(OFFSETS)
     ]
     return pegs + [_peg(((i - 2) * 14, -23, 15), (0, 0, 1), SQUARE_RIBS, fit=fit) for i, fit in enumerate(OFFSETS)]
+
+
+def _dinosaur(species, length=None):
+    """A lying peg on the ground line with its tip toward -Y, and sockets bored down from the back."""
+    axis = (0, -LYING_AXIS[1], LYING_AXIS[2])
+    up = (0, -LYING_UP[1], LYING_UP[2])
+    ribs = [tuple(a * S * (1, 0, 0)[i] + b * S * up[i] for i in range(3)) for a in (1, -1) for b in (1, -1)]
+    scale = (length or 100) / 100
+    sockets = [_socket((x * scale, y * scale, AXIS_Z), (0, -1, 0), probes=LYING_PROBES) for x, y in SPECIES[species]["sockets"]]
+    params = {"Species": f'"{species}"', **({"Length": str(length)} if length else {})}
+    return ("flower_garden_dinosaur", params, [_peg((0, 0, SHOULDER / 2 * S), axis, ribs)], sockets)
 
 
 # (model, parameters, pegs, sockets); add a row for each new flower_garden part.
@@ -60,6 +74,8 @@ PARTS = [
     ),
     ("flower_garden_insert", {}, [_peg((0, 0, 9.6), (0, 0, 1), SQUARE_RIBS)], []),
     ("flower_garden_insert", {"Part": '"socket"'}, [], [_socket((0, 0, 0), (0, 0, 1))]),
+    *[_dinosaur(species) for species in SPECIES],
+    _dinosaur("stegosaurus", 130),
 ]
 
 
@@ -98,7 +114,7 @@ class FlowerGardenInterfaceTestCase(unittest.TestCase):
     def assertSocket(self, tris, socket):
         for along in (1.0, SOCKET_DEPTH - 0.5):
             radius = (MOUTH + socket["fit"] - (SHOULDER - TIP) * along / PEG_LENGTH) / 2
-            for direction in SQUARE_RIBS:
+            for direction in socket["probes"]:
                 at = lambda r: point(socket["origin"], socket["axis"], along, direction, r)  # noqa: E731
                 self.assertFalse(contains(tris, at(radius - TOL)), f"bore is tight at {along}")
                 self.assertTrue(contains(tris, at(radius + TOL)), f"bore is loose at {along}")
