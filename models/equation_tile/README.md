@@ -25,13 +25,13 @@ The stripes equation is not periodic, so no stripes tile repeats. The line `x = 
 
 ## Mosaic
 
-`Mosaic_NW`, `Mosaic_NE`, `Mosaic_SW` and `Mosaic_SE` are the four 100 mm tiles of a 200 mm picture centered on the origin. For a larger grid keep `Window_Span` and step `Window_Center_X` and `Window_Center_Y` by it. The line along `x = 0` lies on the seam between the left and right tiles, and each tile carries half of its width.
+`Mosaic_NW`, `Mosaic_NE`, `Mosaic_SW` and `Mosaic_SE` are the four 100 mm tiles of a 200 mm picture centered on the origin. For a larger grid keep `Window_Span` and step `Window_Center_X` and `Window_Center_Y` by it. The line along `x = 0` lies on the seam between the left and right tiles, and each tile carries half of its width: at the tile edge a line is kept down to half of `Line_Width`.
 
 ## Connectors
 
 `Connector` locks neighboring tiles. It is off by default; the mosaic and `Chladni` presets use loose keys.
 
-- **Loose keys**: every edge gets blind pockets in the underside, and a separate dog-bone key bridges each seam. All four edges are alike, so mosaic tiles, repeated tiles and mirrored copies all lock. The `keys` part prints `2 * Connectors_Per_Edge` keys, one tile's share.
+- **Loose keys**: every edge gets blind pockets in the underside, and a separate dog-bone key bridges each seam. All four edges are alike, so mosaic tiles, repeated tiles and mirrored copies all lock. The `keys` part prints `2 * Connector_Count` keys, one tile's share.
 - **Jigsaw tabs**: the tile carries tabs on its right and top edges and pockets on its left and bottom edges. There are no loose parts, but a tile fits one way round: mirrored copies do not join, and a lone tile has tabs standing out of two sides.
 
 The pockets are cut from below to half of the layer under the figure, so the top face and the square outline do not change. `relief`, `base` and `field` carry the connectors.
@@ -71,7 +71,7 @@ The pockets are cut from below to half of the layer under the figure, so the top
 | `Tile_Size` | `100` |  | Tile edge length |
 | `Thickness` | `4` |  | Overall tile thickness |
 | `Figure_Depth` | `1.6` |  | Height of the figure above the field, and depth of the inlay |
-| `Style` | `"line"` | Line, Region | What the figure covers |
+| `Style` | `"line"` | Line, Region | A line along the curve, or the region on one side of it, which the inlay parts need |
 | `Line_Width` | `1.2` |  | Width of the line in the Line style |
 
 ### Fit
@@ -87,7 +87,7 @@ The pockets are cut from below to half of the layer under the figure, so the top
 | Parameter | Default | Options | Description |
 | --- | --- | --- | --- |
 | `Connector` | `"none"` | None, Loose Keys, Jigsaw Tabs | How neighboring tiles lock together |
-| `Connectors_Per_Edge` | `2` | 1 to 6, step 1 | Connectors on each tile edge |
+| `Connector_Count` | `2` | 1 to 6, step 1 | Connectors on each tile edge |
 | `Connector_Length` | `16` |  | Length of a key across the seam, twice the reach of a tab |
 | `Connector_Width` | `6` |  | Width of a connector lobe |
 | `Connector_Clearance` | `0.15` |  | Gap per side between a key or tab and its pocket |

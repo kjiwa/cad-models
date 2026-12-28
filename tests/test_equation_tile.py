@@ -290,6 +290,17 @@ class EquationTileTestCase(unittest.TestCase):
                 self.assertTrue(contains(tris, (-HALF + LINE_WIDTH / 4, y, MID_FIGURE)))
                 self.assertFalse(contains(tris, (-HALF + LINE_WIDTH, y, MID_FIGURE)))
 
+    def test_line_grazing_the_edge_leaves_no_sliver(self):
+        # The curve x = 0 runs 0.55 mm outside the left edge, so 0.05 mm of the line reaches inside.
+        tris = render(Style="line", Window_Center_X=10.11, Window_Center_Y=10)
+        for y in range(-30, 41, 10):
+            with self.subTest(y=y):
+                self.assertFalse(contains(tris, (-HALF + 0.02, y, MID_FIGURE)))
+
+    def test_connector_sizes_bind_only_parts_with_connectors(self):
+        self.assertTrue(render(Connector="keys", Min_Feature=2 * LINE_WIDTH))
+        self.assertTrue(render(Part="inlay", Connector="keys", Connector_Length=4))
+
     def test_no_field_strip_thinner_than_min_feature_lines_the_edge(self):
         # The curve x = 0 runs 0.5 mm inside the left edge of this window.
         params = {"Window_Center_X": 9.9, "Window_Center_Y": 10}

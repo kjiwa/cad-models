@@ -49,7 +49,7 @@ Thickness = 4;
 // Height of the figure above the field, and depth of the inlay
 Figure_Depth = 1.6;
 
-// What the figure covers
+// A line along the curve, or the region on one side of it, which the inlay parts need
 Style = "line"; // [line: Line, region: Region]
 
 // Width of the line in the Line style
@@ -70,7 +70,7 @@ Curve_Resolution = 1;
 Connector = "none"; // [none: None, keys: Loose Keys, tabs: Jigsaw Tabs]
 
 // Connectors on each tile edge
-Connectors_Per_Edge = 2; // [1:1:6]
+Connector_Count = 2; // [1:1:6]
 
 // Length of a key across the seam, twice the reach of a tab
 Connector_Length = 16;
@@ -93,16 +93,19 @@ key_thickness = pocket_depth - 0.2;
 // The bed layer of a pocket is this much wider and taller, for the elephant's foot on both parts.
 foot_relief = 0.3;
 lobe_inset = (Connector_Length - Connector_Width) / 2;
-edge_pitch = Tile_Size / Connectors_Per_Edge;
-edge_positions = [for (i = [0:Connectors_Per_Edge - 1]) (i + 0.5) * edge_pitch - Tile_Size / 2];
+edge_pitch = Tile_Size / Connector_Count;
+edge_positions = [for (i = [0:Connector_Count - 1]) (i + 0.5) * edge_pitch - Tile_Size / 2];
 pocket_edges = Connector == "keys" ? [0, 90, 180, 270] : Connector == "tabs" ? [180, 270] : [];
 tab_edges = Connector == "tabs" ? [0, 90] : [];
-connectors_used = Connector != "none" || Part == "keys";
+has_slab = Part == "relief" || Part == "base" || Part == "field";
+connectors_used = (Connector != "none" && has_slab) || Part == "keys";
 mm_per_unit = Tile_Size / Window_Span;
 // Traced past the tile edge so the cleanup and the line stroke never see the trace boundary.
 trace_margin = 2 * Min_Feature + Line_Width;
 // Short of half so a line exactly Min_Feature wide survives the opening.
 cleanup_radius = Min_Feature / 2 - join;
+// A line that the tile edge cuts lengthwise keeps a half or more: the neighboring tile carries the rest.
+edge_radius = Style == "line" ? min(cleanup_radius, Line_Width / 4 - join) : cleanup_radius;
 
 assert(Tile_Size > 0, "Tile_Size must be positive");
 assert(Power > 0, "Power must be positive");
@@ -116,13 +119,13 @@ assert(
   "Thickness - Figure_Depth must exceed 0.4 to leave room for connectors"
 );
 assert(
-  !connectors_used || lobe_inset - Connector_Width / 2 >= Min_Feature,
-  "Connector_Length / 2 - Connector_Width must be at least Min_Feature"
+  !connectors_used || lobe_inset - Connector_Width / 2 > Connector_Clearance,
+  "Connector_Length / 2 - Connector_Width must exceed Connector_Clearance, or a pocket breaks the tile edge"
 );
 assert(
   !connectors_used
-  || edge_pitch / 2 - Connector_Width / 2 >= Connector_Length / 2 + 2 * Connector_Clearance + Min_Feature,
-  "Connectors_Per_Edge is too many for Tile_Size: connectors collide at the corners"
+  || edge_pitch / 2 - Connector_Width / 2 > Connector_Length / 2 + 2 * Connector_Clearance,
+  "Connector_Count is too many for Tile_Size: connectors collide at the corners"
 );
 assert(!connectors_used || Connector_Clearance >= 0, "Connector_Clearance must not be negative");
 assert(Style != "line" || Line_Width >= Min_Feature, "Line_Width must be at least Min_Feature in the Line style");
@@ -187,10 +190,10 @@ module TileOutline() {
 }
 
 // Drops what is narrower than Min_Feature. An opening would also cut the corners on the tile edge.
-module KeepWide() {
+module KeepWide(radius = cleanup_radius) {
   intersection() {
     children();
-    Shift(2 * cleanup_radius) Shift(-cleanup_radius) children();
+    Shift(2 * radius) Shift(-radius) children();
   }
 }
 
@@ -201,16 +204,10 @@ module ClippedFigure() {
   }
 }
 
-// A line that the tile edge cuts lengthwise stays: the neighboring tile carries the rest of it.
-module EdgeFigure() {
-  if (Style == "line") ClippedFigure();
-  else KeepWide() ClippedFigure();
-}
-
 module ClippedField() {
   difference() {
     TileOutline();
-    EdgeFigure();
+    KeepWide(edge_radius) ClippedFigure();
   }
 }
 
@@ -285,7 +282,7 @@ module Connected() {
 }
 
 module Keys() {
-  ycopies(2 * Connector_Width, n = 2 * Connectors_Per_Edge)
+  ycopies(2 * Connector_Width, n = 2 * Connector_Count)
     linear_extrude(key_thickness) ConnectorOutline();
 }
 
