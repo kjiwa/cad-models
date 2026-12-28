@@ -33,8 +33,12 @@ def _lying_ribs():
 
 
 SQUARE_RIBS = [(1, 0, 0), (0, 1, 0), (-1, 0, 0), (0, -1, 0)]
-# A socket whose axis is parallel to the bed, running along Y: sideways, the bed normal and down.
-LYING_PROBES = [(1, 0, 0), (0, 0, 1), (-1, 0, 0), (0, 0, -1)]
+
+
+def _lying_probes(axis):
+    """Sideways, the bed normal and down, for a socket whose axis is parallel to the bed."""
+    side = (axis[1], -axis[0], 0)
+    return [side, (0, 0, 1), tuple(-c for c in side), (0, 0, -1)]
 
 
 def _peg(origin, axis, ribs, length=PEG_LENGTH, fit=0):
@@ -53,15 +57,34 @@ def _gauge_pegs():
     return pegs + [_peg(((i - 2) * 14, -23, 15), (0, 0, 1), SQUARE_RIBS, fit=fit) for i, fit in enumerate(OFFSETS)]
 
 
-def _dinosaur(species, length=None):
-    """A lying peg on the ground line with its tip toward -Y, and sockets bored down from the back."""
+def _lying_socket(origin, axis, fit=0):
+    return _socket(origin, axis, fit, probes=_lying_probes(axis))
+
+
+def _root_peg():
+    """A lying peg on a face at y = 0 with its tip toward -Y."""
     axis = (0, -LYING_AXIS[1], LYING_AXIS[2])
     up = (0, -LYING_UP[1], LYING_UP[2])
     ribs = [tuple(a * S * (1, 0, 0)[i] + b * S * up[i] for i in range(3)) for a in (1, -1) for b in (1, -1)]
+    return _peg((0, 0.15, SHOULDER / 2 * S), axis, ribs)
+
+
+def _dinosaur(species, length=None):
+    """A peg on the ground line, and sockets bored down from the back."""
     scale = (length or 100) / 100
-    sockets = [_socket((x * scale, y * scale, AXIS_Z), (0, -1, 0), probes=LYING_PROBES) for x, y in SPECIES[species]["sockets"]]
+    sockets = [_lying_socket((x * scale, y * scale, AXIS_Z), (0, -1, 0)) for x, y in SPECIES[species]["sockets"]]
     params = {"Species": f'"{species}"', **({"Length": str(length)} if length else {})}
-    return ("flower_garden_dinosaur", params, [_peg((0, 0.15, SHOULDER / 2 * S), axis, ribs)], sockets)
+    return ("flower_garden_dinosaur", params, [_root_peg()], sockets)
+
+
+def _connector(params, angles):
+    """A peg on the near end, and a socket in each leg fanned from the middle of the stem at the default length."""
+    half = 30
+    sockets = []
+    for angle in angles:
+        s, c = math.sin(math.radians(angle)), math.cos(math.radians(angle))
+        sockets.append(_lying_socket((half * s, half + half * c, AXIS_Z), (-s, -c, 0)))
+    return ("flower_garden_connector", params, [_root_peg()], sockets)
 
 
 # (model, parameters, pegs, sockets); add a row for each new flower_garden part.
@@ -71,7 +94,7 @@ PARTS = [
         {},
         _gauge_pegs(),
         [_socket(((i - 2) * 14, 28, SOCKET_DEPTH), (0, 0, -1), fit) for i, fit in enumerate(OFFSETS)]
-        + [_socket(((i - 2) * 14, 40, 7), (0, 1, 0), fit, probes=LYING_PROBES) for i, fit in enumerate(OFFSETS)],
+        + [_lying_socket(((i - 2) * 14, 40, 7), (0, 1, 0), fit) for i, fit in enumerate(OFFSETS)],
     ),
     ("flower_garden_insert", {}, [_peg((0, 0, 9.6), (0, 0, 1), SQUARE_RIBS)], []),
     (
@@ -83,6 +106,10 @@ PARTS = [
     ("flower_garden_insert", {"Part": '"socket"'}, [], [_socket((0, 0, 0), (0, 0, 1))]),
     *[_dinosaur(species) for species in SPECIES],
     _dinosaur("stegosaurus", 130),
+    _connector({}, [0]),
+    _connector({"Part": '"elbow"'}, [30]),
+    _connector({"Part": '"splitter"'}, [30, -30]),
+    _connector({"Part": '"splitter"', "Branch_Count": "3"}, [60, 0, -60]),
 ]
 
 

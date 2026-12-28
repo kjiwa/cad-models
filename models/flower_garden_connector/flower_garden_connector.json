@@ -1,0 +1,11 @@
+{
+    "parameterSets": {
+        "Elbow": {
+            "Part": "elbow"
+        },
+        "Splitter": {
+            "Part": "splitter"
+        }
+    },
+    "fileFormatVersion": "1"
+}
