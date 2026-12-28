@@ -11,7 +11,7 @@ sys.path.insert(0, os.path.join(REPO_ROOT, "scripts"))
 sys.path.insert(0, os.path.dirname(__file__))
 
 from geometry_fingerprint import render_triangles  # noqa: E402
-from mesh_probe import contains  # noqa: E402
+from mesh_probe import contains, shell_count  # noqa: E402
 
 SCAD = os.path.join(REPO_ROOT, "models", "equation_tile", "equation_tile.scad")
 TILE, THICKNESS, DEPTH = 100, 4, 1.6
@@ -22,13 +22,18 @@ SPAN = 20
 # A scan line that crosses several stripes steeply and one at a time.
 PROBE_Y = 31.3
 MID_FIGURE = THICKNESS - DEPTH / 2
+CONNECTOR_LENGTH, CONNECTOR_WIDTH, CONNECTOR_CLEARANCE = 16, 6, 0.15
+POCKET_DEPTH = (THICKNESS - DEPTH) / 2
+KEY_THICKNESS = POCKET_DEPTH - 0.2
+LOBE_INSET = CONNECTOR_LENGTH / 2 - CONNECTOR_WIDTH / 2
+EDGE_POSITIONS = (-25, 25)
+EDGES = {"east": (1, 0), "north": (0, 1), "west": (-1, 0), "south": (0, -1)}
 
 _cache = {}
 
 
 def render(**params):
-    # Coarser than the default 0.5 to keep the suite fast; no test here depends on the sampling.
-    params = {"Curve_Resolution": 1, **params}
+    params = {"Style": "region", **params}
     key = tuple(sorted(params.items()))
     if key not in _cache:
         defines = {k: f'"{v}"' if isinstance(v, str) else str(v) for k, v in params.items()}
@@ -120,6 +125,20 @@ def lone_crossings(f, point, axis, lo, hi, gap):
         if len(near) == 1 and abs(unit_normal(f, x, y)[axis]) > 0.9:
             found.append(t)
     return found
+
+
+def lobe_center(edge, along, side=-1):
+    """Center of a connector lobe; side -1 is inside the tile, 1 is beyond its edge."""
+    nx, ny = EDGES[edge]
+    out = HALF + side * LOBE_INSET
+    return nx * out - ny * along, ny * out + nx * along
+
+
+def lobe_radius(tris, edge, along, side, z):
+    """Radius of a lobe measured along the tile edge, where no neck meets it."""
+    nx, ny = EDGES[edge]
+    cx, cy = lobe_center(edge, along, side)
+    return bisect(lambda t: contains(tris, (cx - ny * t, cy + nx * t, z)), 0, CONNECTOR_WIDTH)
 
 
 def z_range(tris):
@@ -263,6 +282,14 @@ class EquationTileTestCase(unittest.TestCase):
                 with self.subTest(side=side, y=round(y, 2)):
                     self.assertTrue(contains(tris, (x, y, MID_FIGURE)))
 
+    def test_line_on_a_mosaic_seam_keeps_its_half(self):
+        # The curve x = 0 is the left edge of this window, so half of the line falls on each side.
+        tris = render(Style="line", Window_Center_X=10, Window_Center_Y=10)
+        for y in range(-30, 41, 10):
+            with self.subTest(y=y):
+                self.assertTrue(contains(tris, (-HALF + LINE_WIDTH / 4, y, MID_FIGURE)))
+                self.assertFalse(contains(tris, (-HALF + LINE_WIDTH, y, MID_FIGURE)))
+
     def test_no_field_strip_thinner_than_min_feature_lines_the_edge(self):
         # The curve x = 0 runs 0.5 mm inside the left edge of this window.
         params = {"Window_Center_X": 9.9, "Window_Center_Y": 10}
@@ -294,6 +321,68 @@ class EquationTileTestCase(unittest.TestCase):
                     self.assertTrue(contains(tris, (x, y, MID_FIGURE)))
                     for side in (-width, width):
                         self.assertFalse(contains(tris, (x + side * nx, y + side * ny, MID_FIGURE)))
+
+    def test_plain_tile_has_no_pockets(self):
+        tris = render()
+        for edge in EDGES:
+            x, y = lobe_center(edge, EDGE_POSITIONS[0])
+            with self.subTest(edge=edge):
+                self.assertTrue(contains(tris, (x, y, POCKET_DEPTH / 2)))
+
+    def test_keys_pocket_every_edge_from_below(self):
+        for part in ("relief", "base", "field"):
+            tris = render(Part=part, Connector="keys")
+            self.assertEqual(shell_count(tris), 1)
+            for edge in EDGES:
+                for along in EDGE_POSITIONS:
+                    x, y = lobe_center(edge, along)
+                    with self.subTest(part=part, edge=edge, along=along):
+                        self.assertFalse(contains(tris, (x, y, POCKET_DEPTH / 2)))
+                        self.assertTrue(contains(tris, (x, y, POCKET_DEPTH + 0.3)))
+
+    def test_keys_part_prints_two_keys_per_edge_position(self):
+        tris = render(Part="keys", Connector="keys")
+        bodies = pieces(tris)
+        self.assertEqual(len(bodies), 2 * len(EDGE_POSITIONS))
+        low, high = z_range(tris)
+        self.assertAlmostEqual(low, 0, places=4)
+        self.assertAlmostEqual(high, KEY_THICKNESS, places=4)
+        for points in bodies:
+            size = sorted(max(p[axis] for p in points) - min(p[axis] for p in points) for axis in (0, 1))
+            self.assertAlmostEqual(size[0], CONNECTOR_WIDTH, delta=0.02)
+            self.assertAlmostEqual(size[1], CONNECTOR_LENGTH, delta=0.02)
+
+    def test_pocket_clears_a_lobe_by_connector_clearance(self):
+        for clearance in (CONNECTOR_CLEARANCE, 0.3):
+            tris = render(Connector="tabs", Connector_Clearance=clearance)
+            tab = lobe_radius(tris, "east", EDGE_POSITIONS[0], 1, KEY_THICKNESS / 2)
+            pocket = lobe_radius(tris, "west", EDGE_POSITIONS[0], -1, 0.75 * POCKET_DEPTH)
+            with self.subTest(clearance=clearance):
+                self.assertAlmostEqual(tab, CONNECTOR_WIDTH / 2, delta=0.03)
+                self.assertAlmostEqual(-pocket + tab, -clearance, delta=0.03)
+
+    def test_tabs_stand_on_two_edges_and_pockets_on_the_other_two(self):
+        tris = render(Connector="tabs")
+        self.assertEqual(shell_count(tris), 1)
+        for along in EDGE_POSITIONS:
+            for edge in ("east", "north"):
+                x, y = lobe_center(edge, along, 1)
+                with self.subTest(edge=edge, along=along):
+                    self.assertTrue(contains(tris, (x, y, KEY_THICKNESS / 2)))
+                    self.assertFalse(contains(tris, (x, y, KEY_THICKNESS + 0.1)))
+                    self.assertTrue(contains(tris, (*lobe_center(edge, along), POCKET_DEPTH / 2)))
+            for edge in ("west", "south"):
+                with self.subTest(edge=edge, along=along):
+                    self.assertFalse(contains(tris, (*lobe_center(edge, along), POCKET_DEPTH / 2)))
+                    self.assertFalse(contains(tris, (*lobe_center(edge, along, 1), KEY_THICKNESS / 2)))
+
+    def test_a_tab_lands_in_the_neighbors_pocket(self):
+        tris = render(Connector="tabs")
+        for edge, shift in (("east", (-TILE, 0)), ("north", (0, -TILE))):
+            for along in EDGE_POSITIONS:
+                x, y = lobe_center(edge, along, 1)
+                with self.subTest(edge=edge, along=along):
+                    self.assertFalse(contains(tris, (x + shift[0], y + shift[1], KEY_THICKNESS / 2)))
 
 
 if __name__ == "__main__":
