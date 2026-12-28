@@ -21,6 +21,10 @@ BORE, FLARE = 9.2, 1
 PILOT_RADIUS = 2.9 * 0.85 / 2
 PILOT_DEPTH = 10.5 + 1
 HEIGHT = COLLAR + DISC + PEG_LENGTH
+INSERT = {"Screw_Diameter": 3, "Screw_Protrusion": 14, "Insert_Diameter": 4}
+INSERT_LENGTH = 5.7
+CLEARANCE_RADIUS = (3 + 0.2) / 2
+POCKET_RADIUS = 4 / 2
 
 _cache = {}
 
@@ -67,6 +71,37 @@ class FlowerGardenInsertTestCase(unittest.TestCase):
         tris = render(Screw_Protrusion=8)
         self.assertFalse(contains(tris, (0, 0, COLLAR + 8.8)), "pilot hole is short")
         self.assertTrue(contains(tris, (0, 0, COLLAR + 9.2)), "pilot hole is deep")
+
+    def test_insert_pocket_runs_from_a_ledge_through_the_tip(self):
+        ledge = COLLAR + 14 - INSERT_LENGTH
+        for name, tris in (("parameters", render(**INSERT)), ("preset", preset("Heat_Set_Peg"))):
+            with self.subTest(source=name):
+                self.assertEqual(shell_count(tris), 1, "the pocket should open the screw hole to the tip")
+                self.assertTrue(contains(tris, (0, 0, COLLAR + 0.1)), "seat skin is missing")
+                for z in (COLLAR + 0.3, ledge - 0.2):
+                    self.assertFalse(contains(tris, (CLEARANCE_RADIUS - 0.1, 0, z)), "clearance hole is tight")
+                    self.assertTrue(contains(tris, (CLEARANCE_RADIUS + 0.1, 0, z)), "clearance hole is wide")
+                for z in (ledge + 0.2, HEIGHT - 0.1):
+                    self.assertFalse(contains(tris, (POCKET_RADIUS - 0.1, 0, z)), "insert pocket is tight")
+                    self.assertTrue(contains(tris, (POCKET_RADIUS + 0.1, 0, z)), "insert pocket is wide")
+
+    def test_insert_ledge_follows_the_screw_protrusion(self):
+        tris = render(**{**INSERT, "Screw_Protrusion": 10})
+        between = (CLEARANCE_RADIUS + POCKET_RADIUS) / 2
+        ledge = COLLAR + 10 - INSERT_LENGTH
+        self.assertTrue(contains(tris, (between, 0, ledge - 0.2)), "ledge is low")
+        self.assertFalse(contains(tris, (between, 0, ledge + 0.2)), "ledge is high")
+
+    def test_insert_peg_takes_the_fit_gauge_offsets(self):
+        for fit in (-0.4, 0.4):
+            with self.subTest(fit=fit):
+                self.assertEqual(shell_count(render(Peg_Fit=fit, **INSERT)), 1)
+
+    def test_wood_peg_takes_an_insert_through_an_open_hole(self):
+        tris = render(Collar_Depth=0, **INSERT)
+        self.assertEqual(shell_count(tris), 1)
+        for z in (0.05, DISC + PEG_LENGTH - 0.05):
+            self.assertFalse(contains(tris, (0, 0, z)), "screw hole is blocked")
 
     def test_collar_bore_grips_the_stem(self):
         tris = render()
@@ -116,6 +151,11 @@ class FlowerGardenInsertTestCase(unittest.TestCase):
             ({"Screw_Diameter": 5}, "core wall"),
             ({"Collar_Flare": 2}, "Collar wall"),
             ({"Part": '"socket"', "Bushing_Diameter": 11}, "wall"),
+            ({**INSERT, "Screw_Protrusion": 6}, "ledge"),
+            ({**INSERT, "Screw_Protrusion": 14.4}, "rim of the peg tip"),
+            ({**INSERT, "Insert_Diameter": 5}, "wall at the tip"),
+            ({**INSERT, "Insert_Diameter": 3.6}, "ledge around the screw clearance hole"),
+            ({**INSERT, "Insert_Length": 0}, "Insert_Length"),
         ]
         for params, message in cases:
             with self.subTest(**params), self.assertRaisesRegex(RuntimeError, f"Assertion.*{message}"):

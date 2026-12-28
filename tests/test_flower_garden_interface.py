@@ -73,6 +73,12 @@ PARTS = [
         [_socket(((i - 2) * 14, 28, SOCKET_DEPTH), (0, 0, -1), fit) for i, fit in enumerate(OFFSETS)],
     ),
     ("flower_garden_insert", {}, [_peg((0, 0, 9.6), (0, 0, 1), SQUARE_RIBS)], []),
+    (
+        "flower_garden_insert",
+        {"Screw_Diameter": "3", "Screw_Protrusion": "14", "Insert_Diameter": "4"},
+        [_peg((0, 0, 9.6), (0, 0, 1), SQUARE_RIBS)],
+        [],
+    ),
     ("flower_garden_insert", {"Part": '"socket"'}, [], [_socket((0, 0, 0), (0, 0, 1))]),
     *[_dinosaur(species) for species in SPECIES],
     _dinosaur("stegosaurus", 130),

@@ -6,6 +6,12 @@
         },
         "Wood_Socket": {
             "Part": "socket"
+        },
+        "Heat_Set_Peg": {
+            "Part": "peg",
+            "Screw_Diameter": "3",
+            "Screw_Protrusion": "14",
+            "Insert_Diameter": "4"
         }
     },
     "fileFormatVersion": "1"
