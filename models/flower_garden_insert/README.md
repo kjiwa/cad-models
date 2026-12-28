@@ -74,6 +74,7 @@ Set `Insert_Diameter` to hold the peg with a machine screw and a heat-set insert
 
 - **Material**: PETG. PLA pegs are brittle.
 - **Orientation**: As modeled, the peg with its collar rim on the bed and the socket with its flange on the bed. No supports.
+- **Settings**: As for [flower_garden_fit_gauge](../flower_garden_fit_gauge/README.md#printing).
 
 ## Stem repair
 

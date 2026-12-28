@@ -2,12 +2,17 @@ include <BOSL2/std.scad>
 include <flower_garden/flower_garden.scad>
 
 /**
- * Fit gauge for the Doloowee Flower Garden peg and socket: a bar of five tapered sockets,
- * five lying pegs on handles and five upright pegs on pads. A peg's printed size depends on
- * its orientation, so read the set that matches how the part will print. Each station steps the
- * diameter by Fit_Step around nominal and carries one to five notches, three being nominal.
- * Print as modeled, without supports. All dimensions are in millimeters.
+ * Fit gauge for the Doloowee Flower Garden peg and socket: a bar of five upright sockets,
+ * a bar of five lying sockets, five lying pegs on handles and five upright pegs on pads. A peg
+ * or socket prints to a size that depends on its orientation, so read the set that matches how
+ * the part will print. Each station steps the diameter by Fit_Step around nominal and carries
+ * one to five notches, three being nominal. Print as modeled, without supports. All dimensions
+ * are in millimeters.
  */
+
+/* [Part] */
+// Part to print
+Part = "plate"; // [plate: Plate, lying_sockets: Lying Sockets]
 
 /* [Gauge] */
 // Diameter step between neighboring sockets and between neighboring pegs
@@ -24,6 +29,9 @@ pitch = 14;
 bar_position = 28;
 bar_width = 14;
 bar_rounding = 1.5;
+lying_position = 40;
+lying_margin = 0.5;
+lying_floor = 2;
 handle_width = 11;
 handle_depth = 10;
 handle_height = 9;
@@ -63,6 +71,20 @@ module Socket_Bar() {
   }
 }
 
+// Datum: mouth face at y = 0, floor toward +Y, bed at z = 0
+module Lying_Socket_Station(i, height) {
+  translate([station_x(i), 0, height / 2]) rotate(180) fg_lying_socket(fit = station_fit(i));
+  translate([station_x(i), SOCKET_DEPTH + lying_floor, 0]) Notches(i + 1, height);
+}
+
+module Lying_Socket_Bar() {
+  height = fg_lying_thickness(bar_rounding, lying_margin);
+  difference() {
+    cuboid([stations * pitch, SOCKET_DEPTH + lying_floor, height], rounding = bar_rounding, except = BOTTOM, anchor = FRONT + BOTTOM);
+    for (i = [0:stations - 1]) Lying_Socket_Station(i, height);
+  }
+}
+
 // The handle's front face stops the peg at its shoulder
 module Handle(i) {
   difference() {
@@ -94,6 +116,12 @@ module Upright_Pegs() {
   for (i = [0:stations - 1]) translate([station_x(i), pad_position, 0]) Upright_Peg(i);
 }
 
-translate([0, bar_position, 0]) Socket_Bar();
-Peg_Keys();
-Upright_Pegs();
+module Plate() {
+  translate([0, bar_position, 0]) Socket_Bar();
+  translate([0, lying_position, 0]) Lying_Socket_Bar();
+  Peg_Keys();
+  Upright_Pegs();
+}
+
+if (Part == "plate") Plate();
+else Lying_Socket_Bar();

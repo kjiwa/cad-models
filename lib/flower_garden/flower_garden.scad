@@ -89,6 +89,16 @@ module fg_lying_socket(fit = 0, depth = SOCKET_DEPTH) {
   fg_bridged_cone(fg_socket_diameter(c, fit), fg_socket_diameter(c, fit) + 2 * (c + e), -c, e);
 }
 
+// Body thickness that walls a lying socket inside rounded faces, with margin of flat land beside the mouth
+function fg_lying_thickness(rounding, margin) =
+  SOCKET_MOUTH_DIAMETER + 2 * (SOCKET_MOUTH_CHAMFER + rounding + margin);
+
+// Datum: as fg_lying_peg. The lower edge rounding of the body behind the face would otherwise leave a notch under
+// the root of the peg.
+module fg_lying_peg_root(rounding) {
+  cuboid([PEG_SHOULDER_DIAMETER, rounding, rounding], anchor = FRONT + BOTTOM);
+}
+
 // Datum: foot at z = 0, axis on Z. The fillet spreads onto whatever the foot stands on.
 module fg_stem(length) {
   cyl(d = STEM_DIAMETER, h = length, rounding1 = -STEM_ROOT_FILLET, anchor = BOTTOM);

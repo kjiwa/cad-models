@@ -70,7 +70,8 @@ PARTS = [
         "flower_garden_fit_gauge",
         {},
         _gauge_pegs(),
-        [_socket(((i - 2) * 14, 28, SOCKET_DEPTH), (0, 0, -1), fit) for i, fit in enumerate(OFFSETS)],
+        [_socket(((i - 2) * 14, 28, SOCKET_DEPTH), (0, 0, -1), fit) for i, fit in enumerate(OFFSETS)]
+        + [_socket(((i - 2) * 14, 40, 7), (0, 1, 0), fit, probes=LYING_PROBES) for i, fit in enumerate(OFFSETS)],
     ),
     ("flower_garden_insert", {}, [_peg((0, 0, 9.6), (0, 0, 1), SQUARE_RIBS)], []),
     (
