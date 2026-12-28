@@ -11,7 +11,7 @@ include <BOSL2/isosurface.scad>
 
 /* [Part] */
 // Part to print
-Part = "relief"; // [relief: Relief Tile, base: Inlay Base, inlay: Inlay Pieces, field: Multi-Color Field, figure: Multi-Color Figure, keys: Connector Keys]
+Part = "relief"; // [relief: Relief Tile, base: Inlay Base, inlay: Inlay Pieces, field: Multi-Color Field, figure: Multi-Color Figure, keys: Connector Keys, gauge: Connector Fit Gauge]
 
 /* [Equation] */
 // Equation that shapes the figure
@@ -98,7 +98,18 @@ edge_positions = [for (i = [0:Connector_Count - 1]) (i + 0.5) * edge_pitch - Til
 pocket_edges = Connector == "keys" ? [0, 90, 180, 270] : Connector == "tabs" ? [180, 270] : [];
 tab_edges = Connector == "tabs" ? [0, 90] : [];
 has_slab = Part == "relief" || Part == "base" || Part == "field";
-connectors_used = (Connector != "none" && has_slab) || Part == "keys";
+connectors_on_tile = Connector != "none" && has_slab;
+connectors_used = connectors_on_tile || Part == "keys" || Part == "gauge";
+// One printed wall's share of the clearance budget, so the gauge brackets the fit a wall at a time.
+gauge_step = 0.05;
+gauge_clearances = [for (i = [-1:1]) Connector_Clearance + i * gauge_step];
+gauge_gap = 4;
+gauge_notch = 1;
+// Wide enough that three notches, five notch widths across, stay apart from the next station's.
+gauge_pitch = max(2.5 * Connector_Width, 8 * gauge_notch);
+// Past the loosest pocket by a wall, then by the notches, so no notch opens into a pocket.
+gauge_depth = Connector_Length / 2 + max(gauge_clearances) + 4 * gauge_notch;
+widest_clearance = Part == "gauge" ? max(gauge_clearances) : Connector_Clearance;
 mm_per_unit = Tile_Size / Window_Span;
 // Traced past the tile edge so the cleanup and the line stroke never see the trace boundary.
 trace_margin = 2 * Min_Feature + Line_Width;
@@ -119,15 +130,19 @@ assert(
   "Thickness - Figure_Depth must exceed 0.4 to leave room for connectors"
 );
 assert(
-  !connectors_used || lobe_inset - Connector_Width / 2 > Connector_Clearance,
-  "Connector_Length / 2 - Connector_Width must exceed Connector_Clearance, or a pocket breaks the tile edge"
+  !connectors_used || lobe_inset - Connector_Width / 2 > widest_clearance,
+  "Connector_Length / 2 - Connector_Width must exceed the pocket clearance, or a pocket breaks the edge"
 );
 assert(
-  !connectors_used
+  !connectors_on_tile
   || edge_pitch / 2 - Connector_Width / 2 > Connector_Length / 2 + 2 * Connector_Clearance,
   "Connector_Count is too many for Tile_Size: connectors collide at the corners"
 );
 assert(!connectors_used || Connector_Clearance >= 0, "Connector_Clearance must not be negative");
+assert(
+  Part != "gauge" || Connector_Clearance >= gauge_step,
+  "Connector_Clearance must be at least 0.05 for the gauge, whose tightest pocket is 0.05 under it"
+);
 assert(Style != "line" || Line_Width >= Min_Feature, "Line_Width must be at least Min_Feature in the Line style");
 
 function degrees(radians) = radians * 180 / PI;
@@ -260,11 +275,13 @@ module AtEdges(edges) {
     zrot(angle) translate([Tile_Size / 2, position]) children();
 }
 
+module Pocket(clearance = Connector_Clearance) {
+  down(join) linear_extrude(pocket_depth + join) ConnectorOutline(clearance);
+  down(join) linear_extrude(foot_relief + join) ConnectorOutline(clearance + foot_relief);
+}
+
 module Pockets() {
-  AtEdges(pocket_edges) {
-    down(join) linear_extrude(pocket_depth + join) ConnectorOutline(Connector_Clearance);
-    down(join) linear_extrude(foot_relief + join) ConnectorOutline(Connector_Clearance + foot_relief);
-  }
+  AtEdges(pocket_edges) Pocket();
 }
 
 module Tabs() {
@@ -281,9 +298,28 @@ module Connected() {
   }
 }
 
-module Keys() {
-  ycopies(2 * Connector_Width, n = 2 * Connector_Count)
-    linear_extrude(key_thickness) ConnectorOutline();
+module Keys(count = 2 * Connector_Count) {
+  ycopies(2 * Connector_Width, n = count) linear_extrude(key_thickness) ConnectorOutline();
+}
+
+// As thick as the slab of a relief tile, so its pocket ceilings bridge and sag the same way.
+module GaugeBar() {
+  difference() {
+    back(gauge_gap / 2) cuboid([3 * gauge_pitch, gauge_depth, slab_height], anchor = BOTTOM + FRONT);
+    for (i = [0:2])
+      translate([(i - 1) * gauge_pitch, gauge_gap / 2]) {
+        zrot(90) Pocket(gauge_clearances[i]);
+        back(gauge_depth) xcopies(2 * gauge_notch, n = i + 1)
+            cuboid([gauge_notch, 3 * gauge_notch, 3 * slab_height]);
+      }
+  }
+}
+
+// The second bar is a mirror image, so butted pockets of one clearance face each other.
+module Gauge() {
+  GaugeBar();
+  yflip() GaugeBar();
+  fwd(1.5 * gauge_gap + gauge_depth + 2.5 * Connector_Width) Keys(3);
 }
 
 if (Part == "base") Connected() PocketedSlab(Inlay_Clearance);
@@ -291,4 +327,5 @@ else if (Part == "inlay") Inlay();
 else if (Part == "field") Connected() PocketedSlab(0);
 else if (Part == "figure") RaisedFigure();
 else if (Part == "keys") Keys();
+else if (Part == "gauge") Gauge();
 else Connected() Relief();

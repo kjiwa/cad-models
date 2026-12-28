@@ -36,6 +36,12 @@ The stripes equation is not periodic, so no stripes tile repeats. The line `x = 
 
 The pockets are cut from below to half of the layer under the figure, so the top face and the square outline do not change. `relief`, `base` and `field` carry the connectors.
 
+### Fit gauge
+
+The `gauge` part finds `Connector_Clearance` for your printer and filament before you print tiles. It prints two mirrored bars and three keys. Each bar has three pockets, marked by notches in its back edge: one notch is `Connector_Clearance` less 0.05, two is the value as set, three is 0.05 more.
+
+Lay the bars face down with their pocket edges together and press a key across each pair. Use the clearance of the tightest pair whose key presses in by hand and closes the seam. If none does, or all are loose, change `Connector_Clearance` by 0.1 and print the gauge again. Tabs share the fit.
+
 <!-- BEGIN GENERATED -->
 
 ## Parameters
@@ -44,7 +50,7 @@ The pockets are cut from below to half of the layer under the figure, so the top
 
 | Parameter | Default | Options | Description |
 | --- | --- | --- | --- |
-| `Part` | `"relief"` | Relief Tile, Inlay Base, Inlay Pieces, Multi-Color Field, Multi-Color Figure, Connector Keys | Part to print |
+| `Part` | `"relief"` | Relief Tile, Inlay Base, Inlay Pieces, Multi-Color Field, Multi-Color Figure, Connector Keys, Connector Fit Gauge | Part to print |
 
 ### Equation
 
@@ -100,6 +106,7 @@ The pockets are cut from below to half of the layer under the figure, so the top
 - `Multi_Color_Field`
 - `Multi_Color_Figure`
 - `Connector_Keys`
+- `Connector_Fit_Gauge`
 - `Jigsaw_Tabs`
 - `Labyrinth`
 - `Pinwheel`
@@ -121,5 +128,5 @@ The pockets are cut from below to half of the layer under the figure, so the top
 - **Multi-material**: load `field` and `figure` as parts of one object and give each a filament. They share an origin and meet without a gap.
 - **Fit test**: `Inlay_Clearance` is the gap on each side. Print `base` and `inlay` at a `Tile_Size` of 30 with `Window_Span` 6 before a full tile, and raise the clearance if the pieces do not press in.
 - **Small pieces**: raise `Min_Feature` to drop inlay pieces too small to handle. Use the same value for `base` and `inlay`.
-- **Connectors**: keys and tabs print flat on the bed. Lay keyed tiles face down and press a key across each seam; lower a tabbed tile onto its neighbor's tabs. `Connector_Clearance` is the gap on each side; raise it if they do not press in.
+- **Connectors**: keys and tabs print flat on the bed. Lay keyed tiles face down and press a key across each seam; lower a tabbed tile onto its neighbor's tabs. `Connector_Clearance` is the gap on each side; find it with the fit gauge.
 - **Supports**: none. The pocket ceilings bridge.

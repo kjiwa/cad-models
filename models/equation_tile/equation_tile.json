@@ -20,6 +20,9 @@
         "Connector_Keys": {
             "Part": "keys"
         },
+        "Connector_Fit_Gauge": {
+            "Part": "gauge"
+        },
         "Jigsaw_Tabs": {
             "Connector": "tabs"
         },
