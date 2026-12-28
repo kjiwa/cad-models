@@ -26,6 +26,7 @@ THICKNESS = 14
 AXIS_Z = THICKNESS / 2
 SOCKET_DEPTH = 14
 MOUTH = 9
+MIN_LENGTH = 82
 
 _cache = {}
 
@@ -109,6 +110,18 @@ class FlowerGardenDinosaurTestCase(unittest.TestCase):
                     for z in (0.3, THICKNESS - 0.3):
                         self.assertFalse(contains(tris, (x, y, z)), f"no recess at z {z}")
                     self.assertTrue(contains(tris, (x, y, AXIS_Z)), "eye goes through")
+
+    def test_peg_root_is_joined_to_the_foot_above_the_axis(self):
+        for species in SPECIES:
+            tris = render(species)
+            for z in (4.5, 6.0):
+                with self.subTest(species=species, z=z):
+                    self.assertTrue(contains(tris, (0, -0.03, z)), "slot between the peg root and the foot")
+
+    def test_shortest_length_renders_as_one_piece(self):
+        for species in SPECIES:
+            with self.subTest(species=species):
+                self.assertEqual(shell_count(render(species, Length=MIN_LENGTH)), 1)
 
     def test_length_under_the_floor_is_refused(self):
         for species in SPECIES:

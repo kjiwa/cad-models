@@ -61,7 +61,7 @@ def _dinosaur(species, length=None):
     scale = (length or 100) / 100
     sockets = [_socket((x * scale, y * scale, AXIS_Z), (0, -1, 0), probes=LYING_PROBES) for x, y in SPECIES[species]["sockets"]]
     params = {"Species": f'"{species}"', **({"Length": str(length)} if length else {})}
-    return ("flower_garden_dinosaur", params, [_peg((0, 0, SHOULDER / 2 * S), axis, ribs)], sockets)
+    return ("flower_garden_dinosaur", params, [_peg((0, 0.15, SHOULDER / 2 * S), axis, ribs)], sockets)
 
 
 # (model, parameters, pegs, sockets); add a row for each new flower_garden part.

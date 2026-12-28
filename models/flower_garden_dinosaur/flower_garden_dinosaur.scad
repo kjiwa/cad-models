@@ -55,9 +55,16 @@ module Check_Length() {
   assert(Length >= min_length, str("Length must be at least ", ceil(min_length), " to keep a socket wall of ", min_wall));
 }
 
-// Rounded after scaling, so that no corner falls under the minimum radius at a short Length
+// The outline runs counterclockwise, so a left turn is a corner that sticks out
+function sticks_out(i) =
+  let (n = len(corners), a = corners[(i + n - 1) % n], b = corners[i], c = corners[(i + 1) % n])
+  cross([b.x - a.x, b.y - a.y], [c.x - b.x, c.y - b.y]) > 0;
+
+// A corner that sticks out keeps the minimum radius at a short Length; a valley scales with the outline
+function corner_radius(i) = sticks_out(i) ? max(min_corner_radius, size * corners[i][2]) : size * corners[i][2];
+
 module Body() {
-  outline = round_corners([for (c = corners) size * [c.x, c.y]], radius = [for (c = corners) max(min_corner_radius, size * c[2])]);
+  outline = round_corners([for (c = corners) size * [c.x, c.y]], radius = [for (i = idx(corners)) corner_radius(i)]);
   offset_sweep(outline, height = thickness, bottom = os_teardrop(r = edge_rounding), top = os_circle(r = edge_rounding));
 }
 

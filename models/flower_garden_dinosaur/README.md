@@ -8,7 +8,7 @@ Compatible with the Doloowee Flower Garden building set; not affiliated with Dol
 
 - Stegosaurus, tyrannosaurus, triceratops and a long-neck sauropod, each one printed piece 14 thick.
 - Full-length ribbed taper peg under the foot nearest the middle; the other feet stand on the base.
-- One or two sockets in the back, 30 apart like the holes of the set's base.
+- One or two sockets in the back. At `Length` 100 two sockets are 30 apart, like the holes of the set's base.
 - Rounded edges and blunt horns, plates and spikes. Eye and body lines are cut into both faces.
 
 <!-- BEGIN GENERATED -->
@@ -47,4 +47,4 @@ Compatible with the Doloowee Flower Garden building set; not affiliated with Dol
 
 - **Material**: PETG. PLA pegs are brittle.
 - **Orientation**: As modeled, lying on its side. No supports.
-- **Size**: `Length` scales the figure and keeps the peg, sockets and thickness. The shortest length that keeps the socket walls is 82.
+- **Size**: `Length` scales the figure and the spacing of the sockets, and keeps the size of the peg, the sockets and the thickness. The shortest length that keeps the socket walls is 82.

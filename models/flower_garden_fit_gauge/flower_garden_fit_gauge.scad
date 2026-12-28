@@ -28,7 +28,6 @@ handle_width = 11;
 handle_depth = 10;
 handle_height = 9;
 handle_rounding = 1;
-peg_overlap = 0.15;
 pad_position = -23;
 pad_width = 12.5;
 pad_depth = 20;
@@ -75,7 +74,7 @@ module Handle(i) {
 
 module Peg_Key(i) {
   Handle(i);
-  translate([0, -peg_overlap, 0]) fg_lying_peg(fit = station_fit(i));
+  fg_lying_peg(fit = station_fit(i));
 }
 
 module Peg_Keys() {
