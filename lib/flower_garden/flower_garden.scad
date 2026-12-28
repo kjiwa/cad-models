@@ -13,6 +13,8 @@ PEG_LENGTH = 13;
 PEG_RIB_COUNT = 4;
 STEM_DIAMETER = 9;
 SOCKET_MOUTH_DIAMETER = 9;
+STACK_PITCH = 25;
+BASE_HOLE_PITCH = 30;
 
 // Diameter lost per unit of length, shared by peg and socket
 PEG_TAPER = (PEG_SHOULDER_DIAMETER - PEG_TIP_DIAMETER) / PEG_LENGTH;

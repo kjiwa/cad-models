@@ -1,6 +1,7 @@
 """Every flower_garden part has the set's peg and socket: a four-rib taper and its matching cone."""
 
 import glob
+import json
 import math
 import os
 import shutil
@@ -87,6 +88,12 @@ def _connector(params, angles):
     return ("flower_garden_connector", params, [_root_peg()], sockets)
 
 
+def _stackable(params, holes=()):
+    """A peg on top of the column, a socket in the middle of the head, and any others around it."""
+    sockets = [_socket((x, y, 0), (0, 0, 1)) for x, y in [(0, 0), *holes]]
+    return ("flower_garden_stackable", params, [_peg((0, 0, 25), (0, 0, 1), SQUARE_RIBS)], sockets)
+
+
 # (model, parameters, pegs, sockets); add a row for each new flower_garden part.
 PARTS = [
     (
@@ -110,12 +117,42 @@ PARTS = [
     _connector({"Part": '"elbow"'}, [30]),
     _connector({"Part": '"splitter"'}, [30, -30]),
     _connector({"Part": '"splitter"', "Branch_Count": "3"}, [60, 0, -60]),
+    _stackable({}),
+    _stackable({"Style": '"leaf"'}),
+    _stackable({"Style": '"platform"'}, [(30 * math.cos(math.radians(a)), 30 * math.sin(math.radians(a))) for a in range(0, 360, 60)]),
 ]
 
 
+# Parts a child handles. The gauge is an adult's tool and an insert is fastened to another part.
+CHILD_MODELS = ("flower_garden_connector", "flower_garden_dinosaur", "flower_garden_stackable")
+# Longest line inside the small parts test cylinder of 16 CFR 1501.4, 2.25 in long by 1.25 in wide
+CYLINDER_DIAGONAL = math.hypot(2.25, 1.25) * 25.4
+
+_cache = {}
+
+
 def render(model, params):
-    scad = os.path.join(REPO_ROOT, "models", model, f"{model}.scad")
-    return render_triangles(scad, {"$fn": "32", **params}, openscadpath=os.path.join(REPO_ROOT, "lib"))
+    key = (model, tuple(sorted(params.items())))
+    if key not in _cache:
+        scad = os.path.join(REPO_ROOT, "models", model, f"{model}.scad")
+        _cache[key] = render_triangles(scad, {"$fn": "32", **params}, openscadpath=os.path.join(REPO_ROOT, "lib"))
+    return _cache[key]
+
+
+def variants(model):
+    """The default and every preset, as (name, defines)."""
+    with open(os.path.join(REPO_ROOT, "models", model, f"{model}.json"), encoding="utf-8") as f:
+        presets = json.load(f)["parameterSets"]
+    quoted = lambda v: v if v.replace(".", "", 1).lstrip("-").isdigit() else f'"{v}"'  # noqa: E731
+    return [("default", {})] + [(name, {k: quoted(v) for k, v in params.items()}) for name, params in presets.items()]
+
+
+def span(tris):
+    """Longest extent along Z or along a direction in the bed plane: a lower bound on the part's longest dimension."""
+    points = {p for t in tris for p in t}
+    directions = [(0, 0, 1)] + [(math.cos(math.radians(d)), math.sin(math.radians(d)), 0) for d in range(0, 180, 15)]
+    extents = ([sum(a * b for a, b in zip(p, d)) for p in points] for d in directions)
+    return max(max(e) - min(e) for e in extents)
 
 
 def point(origin, axis, along, direction, radius):
@@ -157,6 +194,12 @@ class FlowerGardenInterfaceTestCase(unittest.TestCase):
         models = {os.path.basename(p) for p in glob.glob(os.path.join(REPO_ROOT, "models", "flower_garden_*"))}
         self.assertTrue(models, "no flower_garden models")
         self.assertEqual(models, {model for model, *_ in PARTS})
+
+    def test_child_parts_exceed_the_small_parts_cylinder(self):
+        for model in CHILD_MODELS:
+            for name, params in variants(model):
+                with self.subTest(model=model, variant=name):
+                    self.assertGreater(span(render(model, params)), CYLINDER_DIAGONAL)
 
     def test_pegs_and_sockets_match_the_interface(self):
         for model, params, pegs, sockets in PARTS:

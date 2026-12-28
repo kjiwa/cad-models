@@ -1,0 +1,11 @@
+{
+    "parameterSets": {
+        "Leaf": {
+            "Style": "leaf"
+        },
+        "Platform": {
+            "Style": "platform"
+        }
+    },
+    "fileFormatVersion": "1"
+}
