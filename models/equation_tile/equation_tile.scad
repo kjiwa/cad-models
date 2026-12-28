@@ -103,10 +103,13 @@ connectors_used = connectors_on_tile || Part == "keys" || Part == "gauge";
 // One printed wall's share of the clearance budget, so the gauge brackets the fit a wall at a time.
 gauge_step = 0.05;
 gauge_clearances = [for (i = [-1:1]) Connector_Clearance + i * gauge_step];
-gauge_pitch = 2.5 * Connector_Width;
-gauge_depth = Connector_Length;
 gauge_gap = 4;
 gauge_notch = 1;
+// Wide enough that three notches, five notch widths across, stay apart from the next station's.
+gauge_pitch = max(2.5 * Connector_Width, 8 * gauge_notch);
+// Past the loosest pocket by a wall, then by the notches, so no notch opens into a pocket.
+gauge_depth = Connector_Length / 2 + max(gauge_clearances) + 4 * gauge_notch;
+widest_clearance = Part == "gauge" ? max(gauge_clearances) : Connector_Clearance;
 mm_per_unit = Tile_Size / Window_Span;
 // Traced past the tile edge so the cleanup and the line stroke never see the trace boundary.
 trace_margin = 2 * Min_Feature + Line_Width;
@@ -127,8 +130,8 @@ assert(
   "Thickness - Figure_Depth must exceed 0.4 to leave room for connectors"
 );
 assert(
-  !connectors_used || lobe_inset - Connector_Width / 2 > Connector_Clearance,
-  "Connector_Length / 2 - Connector_Width must exceed Connector_Clearance, or a pocket breaks the tile edge"
+  !connectors_used || lobe_inset - Connector_Width / 2 > widest_clearance,
+  "Connector_Length / 2 - Connector_Width must exceed the pocket clearance, or a pocket breaks the edge"
 );
 assert(
   !connectors_on_tile

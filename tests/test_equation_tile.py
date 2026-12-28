@@ -30,7 +30,8 @@ EDGE_POSITIONS = (-25, 25)
 EDGES = {"east": (1, 0), "north": (0, 1), "west": (-1, 0), "south": (0, -1)}
 GAUGE_STEP = 0.05
 GAUGE_STATIONS = (-15, 0, 15)
-GAUGE_FRONT, GAUGE_BACK = 2, 18
+GAUGE_FRONT = 2
+GAUGE_NOTCH = 1
 
 _cache = {}
 
@@ -142,6 +143,16 @@ def lobe_radius(tris, edge, along, side, z):
     nx, ny = EDGES[edge]
     cx, cy = lobe_center(edge, along, side)
     return bisect(lambda t: contains(tris, (cx - ny * t, cy + nx * t, z)), 0, CONNECTOR_WIDTH)
+
+
+def gauge_back(length=CONNECTOR_LENGTH, clearance=CONNECTOR_CLEARANCE):
+    """Back edge of a gauge bar: past the loosest pocket by a wall and the notches."""
+    return GAUGE_FRONT + length / 2 + clearance + GAUGE_STEP + 4 * GAUGE_NOTCH
+
+
+def notch_count(tris, x, y, z, reach):
+    solid = [contains(tris, (x - reach + 0.25 * k, y, z)) for k in range(int(8 * reach) + 1)]
+    return sum(1 for a, b in zip(solid, solid[1:]) if a and not b)
 
 
 def z_range(tris):
@@ -422,12 +433,24 @@ class EquationTileTestCase(unittest.TestCase):
         tris = render(Part="gauge")
         z = (THICKNESS - DEPTH) / 2
         for side in (1, -1):
-            y = side * (GAUGE_BACK - 0.5)
+            y = side * (gauge_back() - 0.5)
             for i, x in enumerate(GAUGE_STATIONS):
-                solid = [contains(tris, (x - 7 + 0.25 * k, y, z)) for k in range(57)]
-                notches = sum(1 for a, b in zip(solid, solid[1:]) if a and not b)
                 with self.subTest(side=side, station=i):
-                    self.assertEqual(notches, i + 1)
+                    self.assertEqual(notch_count(tris, x, y, z, 7), i + 1)
+
+    def test_gauge_notches_stay_apart_and_clear_of_small_pockets(self):
+        length, width = 6, 2
+        tris = render(Part="gauge", Connector_Length=length, Connector_Width=width)
+        back = gauge_back(length)
+        z = 0.75 * POCKET_DEPTH
+        for i, x in enumerate((-8 * GAUGE_NOTCH, 0, 8 * GAUGE_NOTCH)):
+            with self.subTest(station=i):
+                self.assertEqual(notch_count(tris, x, back - 0.5, z, 3.5), i + 1)
+                self.assertTrue(contains(tris, (x, back - 2 * GAUGE_NOTCH, z)))
+
+    def test_gauge_rejects_a_pocket_that_breaks_the_bar_edge(self):
+        with self.assertRaises(RuntimeError):
+            render(Part="gauge", Connector_Length=12.6, Connector_Width=6, Connector_Clearance=0.28)
 
     def test_gauge_ignores_the_tile_connector_count(self):
         self.assertTrue(render(Part="gauge", Connector_Count=6))
