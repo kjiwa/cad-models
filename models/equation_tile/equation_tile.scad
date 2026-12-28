@@ -1,0 +1,176 @@
+include <BOSL2/std.scad>
+include <BOSL2/isosurface.scad>
+
+/**
+ * Square tile carrying the curve of an implicit equation, by default y sin(2x) = x cos(2y). The
+ * figure is where the left side exceeds the right, or a line along the curve. It prints as a relief
+ * tile, as a pocketed base with face-down inlay pieces, or as a field and figure for a
+ * multi-material slicer. Neighboring windows join into a mosaic. All dimensions are in
+ * millimeters; the equation window is in radians.
+ */
+
+/* [Part] */
+// Part to print
+Part = "relief"; // [relief: Relief Tile, base: Inlay Base, inlay: Inlay Pieces, field: Multi-Color Field, figure: Multi-Color Figure]
+
+/* [Equation] */
+// Equation that shapes the figure
+Equation = "stripes"; // [stripes: Stripes, rings: Rings, chladni: Chladni]
+
+// Exponent on x and y, stripes only
+Power = 1;
+
+// Frequency along x in stripes, first mode number in Chladni
+X_Frequency = 2;
+
+// Frequency along y in stripes, second mode number in Chladni
+Y_Frequency = 2;
+
+// Phase shift of the right side in degrees, stripes only
+Phase = 0;
+
+/* [Window] */
+// Equation value of x at the tile center
+Window_Center_X = 0;
+
+// Equation value of y at the tile center
+Window_Center_Y = 0;
+
+// Equation units across the tile
+Window_Span = 20;
+
+/* [Tile] */
+// Tile edge length
+Tile_Size = 100;
+
+// Overall tile thickness
+Thickness = 4;
+
+// Height of the figure above the field, and depth of the inlay
+Figure_Depth = 1.6;
+
+// What the figure covers
+Style = "region"; // [region: Region, line: Line]
+
+// Width of the line in the Line style
+Line_Width = 1.2;
+
+/* [Fit] */
+// Narrowest figure or field feature kept
+Min_Feature = 1.2;
+
+// Gap per side between an inlay piece and its pocket
+Inlay_Clearance = 0.1;
+
+// Distance between curve samples, smaller is smoother and slower
+Curve_Resolution = 0.5;
+
+/* [Hidden] */
+$fn = 32;
+
+join = 0.01;
+mm_per_unit = Tile_Size / Window_Span;
+// Traced past the tile edge so the cleanup and the line stroke never see the trace boundary.
+trace_margin = 2 * Min_Feature + Line_Width;
+// Short of half so a line exactly Min_Feature wide survives the opening.
+cleanup_radius = Min_Feature / 2 - join;
+
+assert(Tile_Size > 0, "Tile_Size must be positive");
+assert(Power > 0, "Power must be positive");
+assert(Min_Feature > 2 * join, "Min_Feature must exceed 0.02");
+assert(Figure_Depth > 0 && Figure_Depth < Thickness, "Figure_Depth must be positive and less than Thickness");
+assert(Inlay_Clearance >= 0, "Inlay_Clearance must not be negative");
+assert(Window_Span > 0, "Window_Span must be positive");
+assert(Curve_Resolution > 0, "Curve_Resolution must be positive");
+assert(Style != "line" || Line_Width >= Min_Feature, "Line_Width must be at least Min_Feature in the Line style");
+
+function degrees(radians) = radians * 180 / PI;
+
+function signed_power(v) = sign(v) * pow(abs(v), Power);
+
+function stripes(x, y) =
+  signed_power(y) * sin(degrees(X_Frequency * x))
+  - signed_power(x) * cos(degrees(Y_Frequency * y) - Phase);
+
+function rings(x, y) = sin(degrees(x * x + y * y)) - cos(degrees(x * y));
+
+function chladni(x, y) =
+  cos(degrees(X_Frequency * x)) * cos(degrees(Y_Frequency * y))
+  + cos(degrees(Y_Frequency * x)) * cos(degrees(X_Frequency * y));
+
+function traced_region(half = Window_Span / 2 + trace_margin / mm_per_unit) =
+  contour(
+    f = Equation == "rings" ? function(x, y) rings(x, y)
+      : Equation == "chladni" ? function(x, y) chladni(x, y)
+      : function(x, y) stripes(x, y),
+    isovalue = [0, INF],
+    bounding_box = [
+      [Window_Center_X - half, Window_Center_Y - half],
+      [Window_Center_X + half, Window_Center_Y + half],
+    ],
+    pixel_size = Curve_Resolution / mm_per_unit,
+    exact_bounds = true
+  );
+
+// A variable so that the Line style, which draws the region twice, traces it once.
+curve_region = traced_region();
+
+module RawFigure() {
+  scale(mm_per_unit) translate([-Window_Center_X, -Window_Center_Y]) region(curve_region);
+}
+
+module StyledFigure() {
+  if (Style == "line")
+    difference() {
+      offset(delta = Line_Width / 2) RawFigure();
+      offset(delta = -Line_Width / 2) RawFigure();
+    }
+  else
+    RawFigure();
+}
+
+module CleanFigure() {
+  offset(r = -cleanup_radius) offset(r = cleanup_radius)
+    offset(r = cleanup_radius) offset(r = -cleanup_radius) StyledFigure();
+}
+
+// Opened again because the clip leaves slivers along the tile edge.
+module Figure() {
+  offset(r = cleanup_radius) offset(r = -cleanup_radius)
+    intersection() {
+      CleanFigure();
+      square(Tile_Size, center = true);
+    }
+}
+
+module Slab(height) {
+  cuboid([Tile_Size, Tile_Size, height], anchor = BOTTOM);
+}
+
+module RaisedFigure() {
+  up(Thickness - Figure_Depth) linear_extrude(Figure_Depth) Figure();
+}
+
+module Relief() {
+  Slab(Thickness - Figure_Depth);
+  RaisedFigure();
+}
+
+module PocketedSlab(clearance) {
+  difference() {
+    Slab(Thickness);
+    up(Thickness - Figure_Depth)
+      linear_extrude(Figure_Depth + join) offset(r = clearance) Figure();
+  }
+}
+
+// Mirrored because the pieces print face down.
+module Inlay() {
+  linear_extrude(Figure_Depth) xflip() Figure();
+}
+
+if (Part == "base") PocketedSlab(Inlay_Clearance);
+else if (Part == "inlay") Inlay();
+else if (Part == "field") PocketedSlab(0);
+else if (Part == "figure") RaisedFigure();
+else Relief();

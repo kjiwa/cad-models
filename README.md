@@ -13,6 +13,7 @@ Parametric, 3D-printable OpenSCAD models, each in its own directory under `model
 - `models/curtain_rod_mounting_plate` — mounting plate for curtain rod brackets
 - `models/daisy_optic_bracket` — split clamp that holds an optic rail above a blaster rail, with lugs for the rail cross-slots
 - `models/entryway_table` — plywood entryway table with angled legs
+- `models/equation_tile` — relief, inlay or multi-color tile traced from an implicit equation such as y sin(2x) = x cos(2y)
 - `models/flower_garden_fit_gauge` — sockets and pegs in stepped sizes for tuning the fit of Flower Garden toy parts
 - `models/flower_garden_insert` — screw-held repair peg and wood socket bushing for the Flower Garden toy
 - `models/french_cleat_router_template` — router template for cutting a French cleat, with optional dog-bone corner reliefs

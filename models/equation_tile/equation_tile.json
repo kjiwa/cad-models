@@ -1,0 +1,55 @@
+{
+    "parameterSets": {
+        "Inlay_Base": {
+            "Part": "base"
+        },
+        "Inlay_Pieces": {
+            "Part": "inlay"
+        },
+        "Multi_Color_Field": {
+            "Part": "field"
+        },
+        "Multi_Color_Figure": {
+            "Part": "figure"
+        },
+        "Line": {
+            "Style": "line"
+        },
+        "Labyrinth": {
+            "Power": "3"
+        },
+        "Pinwheel": {
+            "Phase": "90"
+        },
+        "Mixed_Pitch": {
+            "X_Frequency": "3"
+        },
+        "Rings": {
+            "Equation": "rings",
+            "Window_Span": "8"
+        },
+        "Chladni": {
+            "Equation": "chladni",
+            "Window_Span": "6.2832",
+            "X_Frequency": "2",
+            "Y_Frequency": "5"
+        },
+        "Mosaic_NE": {
+            "Window_Center_X": "10",
+            "Window_Center_Y": "10"
+        },
+        "Mosaic_NW": {
+            "Window_Center_X": "-10",
+            "Window_Center_Y": "10"
+        },
+        "Mosaic_SE": {
+            "Window_Center_X": "10",
+            "Window_Center_Y": "-10"
+        },
+        "Mosaic_SW": {
+            "Window_Center_X": "-10",
+            "Window_Center_Y": "-10"
+        }
+    },
+    "fileFormatVersion": "1"
+}
