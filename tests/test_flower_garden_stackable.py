@@ -34,15 +34,15 @@ PLATFORM = {"Style": "platform"}
 LOBED = [
     ({}, 6),
     ({"Petal_Count": 4}, 4),
-    ({"Petal_Count": 8, "Head_Diameter": 32}, 8),
+    ({"Petal_Count": 8, "Head_Diameter": 66}, 8),
     ({"Style": "leaf"}, 2),
     ({"Style": "leaf", "Leaf_Count": 3}, 3),
-    ({"Style": "leaf", "Leaf_Count": 4, "Head_Diameter": 32}, 4),
+    ({"Style": "leaf", "Leaf_Count": 4, "Head_Diameter": 66}, 4),
 ]
 
 REFUSED = [
-    ({"Head_Diameter": 30}, "Head_Diameter"),
-    ({"Style": "leaf", "Head_Diameter": 30}, "Head_Diameter"),
+    ({"Head_Diameter": 65}, "Head_Diameter"),
+    ({"Style": "leaf", "Head_Diameter": 65}, "Head_Diameter"),
     ({"Petal_Count": 3}, "Petal_Count"),
     ({"Style": "leaf", "Leaf_Count": 5}, "Leaf_Count"),
 ]
@@ -132,7 +132,7 @@ class FlowerGardenStackableTestCase(unittest.TestCase):
 
     def test_head_diameter_is_the_extent(self):
         for style in ("flower", "leaf"):
-            for diameter in (HEAD, 50):
+            for diameter in (66, HEAD, 100):
                 params = {"Style": style, "Head_Diameter": diameter}
                 with self.subTest(**params):
                     self.assertAlmostEqual(extent(render(**params)), diameter, delta=0.1)

@@ -54,3 +54,4 @@ Compatible with the Doloowee Flower Garden building set; not affiliated with Dol
 - **Material**: PETG. PLA pegs are brittle.
 - **Orientation**: As modeled, head down, peg up. No supports.
 - **Settings**: As for [flower_garden_fit_gauge](../flower_garden_fit_gauge/README.md#printing).
+- **Size**: `Head_Diameter` is at least 66, longer than the 65 diagonal of the small-parts test cylinder for children under 3, 57 long by 32 wide, so no head fits inside it.

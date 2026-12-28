@@ -52,8 +52,10 @@ leaf_tip_radius = 2.5;
 leaf_base = 0.3;
 // Points around a lobed outline, split evenly between the lobes
 outline_samples = 240;
-// Wider than the 31.75 small parts test cylinder
-min_head = 32;
+// Close enough to keep a rounded leaf tip to its radius
+outline_spacing = 0.75;
+// Longer than any line inside the small parts test cylinder, 57.15 deep and 31.75 wide, so no head fits in it
+min_head = 66;
 join = 0.01;
 
 column = SOCKET_MOUTH_DIAMETER + 2 * socket_wall;
@@ -108,10 +110,14 @@ function leaves(count, outer) =
 // Growing the outline rounds every outside corner to the tip radius
 function blunted(path) = offset(path, r = leaf_tip_radius, closed = true);
 
-// Growing and then shrinking the outline opens every inside corner to the inside radius
-function softened(path) = offset(offset(path, r = inside_radius, closed = true), r = -inside_radius, closed = true);
+// Growing and then shrinking the outline opens every inside corner to the inside radius. The offsets can leave
+// segments short enough to fold the sweep of the edge rounding over, so the result is resampled to even spacing.
+function softened(path) =
+  let (opened = offset(offset(path, r = inside_radius, closed = true), r = -inside_radius, closed = true))
+  resample_path(opened, spacing = outline_spacing, closed = true);
 
-// Every outward corner is wider than the edge rounding, so the slow validity check of the sweep is not needed
+// The outlines are evenly spaced and every outward corner is wider than the edge rounding, so the slow validity
+// check of the sweep is not needed
 module Slab(outline) {
   offset_sweep(outline, height = head_thickness, bottom = os_teardrop(r = edge_rounding), top = os_circle(r = edge_rounding), check_valid = false);
 }
