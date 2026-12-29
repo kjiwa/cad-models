@@ -98,6 +98,21 @@ class KnobTestCase(unittest.TestCase):
         self.assertLess(size[1], 11.5, "cap does not clear the pocket flats")
         self.assertGreater(size[1], 11.5 - 0.6, "cap is loose in the pocket")
 
+    def test_flush_trim_base_handle_holds_its_nut_above_a_solid_root(self):
+        tris = render(preset("Flush_Trim_Base_Handle"))
+        self.assertEqual(fingerprint(tris)["bbox_size_mm"][2], 90)
+        self.assertFalse(contains(tris, (corner_radius(11.5) - 0.2, 0, 85)), "pocket corner is closed")
+        self.assertTrue(contains(tris, (corner_radius(11.5) - 0.2, 0, 46)), "pocket reaches below Pocket_Depth")
+        self.assertFalse(contains(tris, (3.0, 0, 10)), "bore too narrow")
+        self.assertTrue(contains(tris, (3.5, 0, 10)), "bore too wide")
+        self.assertTrue(contains(tris, (13.0, 0, 85)), "wall is missing")
+
+    def test_cap_fits_the_flush_trim_base_handle_pocket_with_clearance(self):
+        size = fingerprint(render(preset("Flush_Trim_Base_Handle_Cap")))["bbox_size_mm"]
+        self.assertAlmostEqual(size[2], 43 - 5.6, delta=0.05)
+        self.assertLess(size[1], 11.5, "cap does not clear the pocket flats")
+        self.assertGreater(size[1], 11.5 - 0.6, "cap is loose in the pocket")
+
     def test_cap_requires_a_top_pocket(self):
         with self.assertRaises(RuntimeError):
             render({"Part": '"cap"'})
