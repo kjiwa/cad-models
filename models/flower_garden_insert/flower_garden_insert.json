@@ -12,6 +12,17 @@
             "Screw_Diameter": "3",
             "Screw_Protrusion": "14",
             "Insert_Diameter": "4"
+        },
+        "Stem_Plug": {
+            "Part": "plug",
+            "Screw_Diameter": "3"
+        },
+        "Plug_Peg": {
+            "Part": "peg",
+            "Collar_Depth": "14",
+            "Screw_Diameter": "3",
+            "Screw_Protrusion": "12",
+            "Insert_Diameter": "4"
         }
     },
     "fileFormatVersion": "1"

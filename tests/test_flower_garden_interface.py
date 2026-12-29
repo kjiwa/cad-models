@@ -117,6 +117,12 @@ PARTS = [
         [_peg((0, 0, 9.6), (0, 0, 1), SQUARE_RIBS)],
         [],
     ),
+    (
+        "flower_garden_insert",
+        {"Screw_Diameter": "3", "Screw_Protrusion": "12", "Insert_Diameter": "4", "Collar_Depth": "14"},
+        [_peg((0, 0, 15.6), (0, 0, 1), SQUARE_RIBS)],
+        [],
+    ),
     ("flower_garden_insert", {"Part": '"socket"'}, [], [_socket((0, 0, 0), (0, 0, 1))]),
     *[_dinosaur(species) for species in SPECIES],
     _dinosaur("stegosaurus", 130),
