@@ -39,6 +39,29 @@
             "Nut_Thickness": "3.97",
             "Pocket_End": "top",
             "Pocket_Depth": "24.525"
+        },
+        "Flush_Trim_Base_Handle": {
+            "Grip": "knurled",
+            "Diameter": "32",
+            "Height": "90",
+            "Top_Rounding": "6",
+            "Bolt_Diameter": "6.5",
+            "Nut_Width": "11.5",
+            "Nut_Thickness": "5.6",
+            "Pocket_End": "top",
+            "Pocket_Depth": "43"
+        },
+        "Flush_Trim_Base_Handle_Cap": {
+            "Part": "cap",
+            "Grip": "knurled",
+            "Diameter": "32",
+            "Height": "90",
+            "Top_Rounding": "6",
+            "Bolt_Diameter": "6.5",
+            "Nut_Width": "11.5",
+            "Nut_Thickness": "5.6",
+            "Pocket_End": "top",
+            "Pocket_Depth": "43"
         }
     },
     "fileFormatVersion": "1"

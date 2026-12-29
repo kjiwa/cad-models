@@ -3,6 +3,7 @@
 *.3mf
 *.obj
 *.png
+!models/router_flush_trim_base/images/*.png
 *.svg
 *.dxf
 *.deps

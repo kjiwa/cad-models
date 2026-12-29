@@ -1,0 +1,14 @@
+{
+    "parameterSets": {
+        "Plate": {
+            "Part": "plate"
+        },
+        "Layout": {
+            "Part": "layout"
+        },
+        "Assembly": {
+            "Part": "assembly"
+        }
+    },
+    "fileFormatVersion": "1"
+}

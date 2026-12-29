@@ -35,6 +35,7 @@ Parametric, 3D-printable OpenSCAD models, each in its own directory under `model
 - `models/pipe_clamp_wall_mount` — wall rack of angled pipe clamps
 - `models/popsicle_stick_joints` — joints that hold popsicle sticks at an angle
 - `models/razor_blade_dispenser` — pegboard dispenser for single-edge razor blades
+- `models/router_flush_trim_base` — flush trim base for a DeWalt DW618 router: a sheet-stock plate with a printed layout jig and handle
 - `models/ryobi_40v_battery_holder` — pegboard holder for Ryobi 40V batteries
 - `models/shallow_shelf_bracket` — cove-gusset bracket for a shallow shelf
 - `models/shelly_plus_junction_box` — junction box for a Shelly Plus module and Wago connectors, with a screw-down lid and wall mount

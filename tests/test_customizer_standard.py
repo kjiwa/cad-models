@@ -18,6 +18,7 @@ MODEL_NOUNS = {
     "keyhole_router_template": "Keyhole",
     "makita_router_base_plate": "Makita",
     "razor_blade_dispenser": "Razor",
+    "router_flush_trim_base": "Flush",
     "ryobi_40v_battery_holder": "Ryobi",
     "shotgun_mini_shell_adapter": "Shotgun",
 }

@@ -50,6 +50,8 @@ A 3D-printable knob with a through bolt bore and a hex pocket that captures a nu
 - `M10_Lock_Knob`
 - `Miter_Gauge_Handle`
 - `Miter_Gauge_Handle_Cap`
+- `Flush_Trim_Base_Handle`
+- `Flush_Trim_Base_Handle_Cap`
 
 <!-- END GENERATED -->
 
@@ -59,3 +61,4 @@ A 3D-printable knob with a through bolt bore and a hex pocket that captures a nu
 - **Orientation**: Bottom down, with the pocket opening at the top or the bed. The knob prints without supports.
 - **Fit**: Nut_Width is the nut across its flats. Add 0.1 to 0.2 mm for your printer if the nut does not drop in.
 - **Miter gauge handle**: Nut_Thickness is the bolt head height, assumed 3.97 mm (5/32"); set it to your bolt head. Print the cap in the `Miter_Gauge_Handle_Cap` preset flat face down and slide it into the top pocket.
+- **Flush trim base handle**: The handle of [`models/router_flush_trim_base`](../router_flush_trim_base). A 1/4"-20 x 2-1/2" flat head screw comes up through a 12 mm plate and the handle into a nut in the top pocket. Print the cap in the `Flush_Trim_Base_Handle_Cap` preset flat face down and press it in over the nut.
