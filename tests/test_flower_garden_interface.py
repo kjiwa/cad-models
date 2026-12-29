@@ -46,8 +46,8 @@ def _peg(origin, axis, ribs, length=PEG_LENGTH, fit=0):
     return {"origin": origin, "axis": axis, "ribs": ribs, "length": length, "fit": fit}
 
 
-def _socket(origin, axis, fit=0, probes=SQUARE_RIBS):
-    return {"origin": origin, "axis": axis, "fit": fit, "probes": probes}
+def _socket(origin, axis, fit=0, probes=SQUARE_RIBS, depth=SOCKET_DEPTH):
+    return {"origin": origin, "axis": axis, "fit": fit, "probes": probes, "depth": depth}
 
 
 def _gauge_pegs():
@@ -94,8 +94,17 @@ def _stackable(params, holes=()):
     return ("flower_garden_stackable", params, [_peg((0, 0, 25), (0, 0, 1), SQUARE_RIBS)], sockets)
 
 
+def _base():
+    """Through holes on the base pitch, narrowed so a peg stops with its tip level with the underside."""
+    height = 12
+    fit = -(PEG_LENGTH - height) * (SHOULDER - TIP) / PEG_LENGTH
+    holes = [(30 * i, 30 * j) for i in (-1, 0, 1) for j in (-1, 0, 1)]
+    return ("flower_garden_base", {}, [], [_socket((x, y, 0), (0, 0, 1), fit, depth=height) for x, y in holes])
+
+
 # (model, parameters, pegs, sockets); add a row for each new flower_garden part.
 PARTS = [
+    _base(),
     (
         "flower_garden_fit_gauge",
         {},
@@ -124,7 +133,7 @@ PARTS = [
 
 
 # Parts a child handles. The gauge is an adult's tool and an insert is fastened to another part.
-CHILD_MODELS = ("flower_garden_connector", "flower_garden_dinosaur", "flower_garden_stackable")
+CHILD_MODELS = ("flower_garden_base", "flower_garden_connector", "flower_garden_dinosaur", "flower_garden_stackable")
 # Longest line inside the small parts test cylinder of 16 CFR 1501.4, 2.25 in long by 1.25 in wide
 CYLINDER_DIAGONAL = math.hypot(2.25, 1.25) * 25.4
 
@@ -141,8 +150,11 @@ def render(model, params):
 
 def variants(model):
     """The default and every preset, as (name, defines)."""
-    with open(os.path.join(REPO_ROOT, "models", model, f"{model}.json"), encoding="utf-8") as f:
-        presets = json.load(f)["parameterSets"]
+    path = os.path.join(REPO_ROOT, "models", model, f"{model}.json")
+    presets = {}
+    if os.path.exists(path):
+        with open(path, encoding="utf-8") as f:
+            presets = json.load(f)["parameterSets"]
     quoted = lambda v: v if v.replace(".", "", 1).lstrip("-").isdigit() else f'"{v}"'  # noqa: E731
     return [("default", {})] + [(name, {k: quoted(v) for k, v in params.items()}) for name, params in presets.items()]
 
@@ -183,7 +195,7 @@ class FlowerGardenInterfaceTestCase(unittest.TestCase):
         return first, second
 
     def assertSocket(self, tris, socket):
-        for along in (1.0, SOCKET_DEPTH - 0.5):
+        for along in (1.0, socket["depth"] - 0.5):
             radius = (MOUTH + socket["fit"] - (SHOULDER - TIP) * along / PEG_LENGTH) / 2
             for direction in socket["probes"]:
                 at = lambda r: point(socket["origin"], socket["axis"], along, direction, r)  # noqa: E731

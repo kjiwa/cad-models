@@ -14,6 +14,7 @@ Parametric, 3D-printable OpenSCAD models, each in its own directory under `model
 - `models/daisy_optic_bracket` — split clamp that holds an optic rail above a blaster rail, with lugs for the rail cross-slots
 - `models/entryway_table` — plywood entryway table with angled legs
 - `models/equation_tile` — relief, inlay or multi-color tile traced from an implicit equation such as y sin(2x) = x cos(2y)
+- `models/flower_garden_base` — base tile with a grid of holes for Flower Garden toy pieces
 - `models/flower_garden_connector` — extender, elbow and splitter for stacking Flower Garden toy pieces
 - `models/flower_garden_dinosaur` — flat dinosaurs that plug into the Flower Garden toy and take flowers on their backs
 - `models/flower_garden_fit_gauge` — sockets and pegs in stepped sizes for tuning the fit of Flower Garden toy parts
