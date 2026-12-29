@@ -46,8 +46,8 @@ def _peg(origin, axis, ribs, length=PEG_LENGTH, fit=0):
     return {"origin": origin, "axis": axis, "ribs": ribs, "length": length, "fit": fit}
 
 
-def _socket(origin, axis, fit=0, probes=SQUARE_RIBS, depth=SOCKET_DEPTH):
-    return {"origin": origin, "axis": axis, "fit": fit, "probes": probes, "depth": depth}
+def _socket(origin, axis, fit=0, probes=SQUARE_RIBS):
+    return {"origin": origin, "axis": axis, "fit": fit, "probes": probes}
 
 
 def _gauge_pegs():
@@ -95,11 +95,9 @@ def _stackable(params, holes=()):
 
 
 def _base():
-    """Through holes on the base pitch, narrowed so a peg stops with its tip level with the underside."""
-    height = 12
-    fit = -(PEG_LENGTH - height) * (SHOULDER - TIP) / PEG_LENGTH
+    """Through holes on the base pitch."""
     holes = [(30 * i, 30 * j) for i in (-1, 0, 1) for j in (-1, 0, 1)]
-    return ("flower_garden_base", {}, [], [_socket((x, y, 0), (0, 0, 1), fit, depth=height) for x, y in holes])
+    return ("flower_garden_base", {}, [], [_socket((x, y, 0), (0, 0, 1)) for x, y in holes])
 
 
 # (model, parameters, pegs, sockets); add a row for each new flower_garden part.
@@ -195,7 +193,7 @@ class FlowerGardenInterfaceTestCase(unittest.TestCase):
         return first, second
 
     def assertSocket(self, tris, socket):
-        for along in (1.0, socket["depth"] - 0.5):
+        for along in (1.0, SOCKET_DEPTH - 0.5):
             radius = (MOUTH + socket["fit"] - (SHOULDER - TIP) * along / PEG_LENGTH) / 2
             for direction in socket["probes"]:
                 at = lambda r: point(socket["origin"], socket["axis"], along, direction, r)  # noqa: E731

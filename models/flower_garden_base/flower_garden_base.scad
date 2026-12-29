@@ -22,8 +22,8 @@ Socket_Fit = 0;
 /* [Hidden] */
 $fn = 64;
 
-// Height of the set's own base
-tile_height = 12;
+// Taller than a peg is long, so a peg pushed in to its shoulder stays clear of the table under the tile
+tile_height = SOCKET_DEPTH;
 corner_radius = 8;
 edge_rounding = 1.4;
 // Longer than any line inside the small parts test cylinder, 57.15 deep and 31.75 wide, so no tile fits in it
@@ -31,9 +31,6 @@ min_span = 66;
 
 tile = BASE_HOLE_PITCH * [Columns, Rows];
 span = norm(tile - 2 * corner_radius * [1, 1]) + 2 * corner_radius;
-
-// A peg is longer than the tile is tall. The holes are narrowed so its tip stops level with the underside.
-seat_fit = -(PEG_LENGTH - tile_height) * PEG_TAPER;
 
 module Check_Grid() {
   assert(span >= min_span, str("Columns by Rows must be at least 2 by 2 or 3 by 1, for a tile at least ", min_span, " corner to corner"));
@@ -45,7 +42,7 @@ module Slab() {
 
 module Holes() {
   grid_copies(spacing = BASE_HOLE_PITCH, n = [Columns, Rows])
-    fg_socket(fit = Socket_Fit + seat_fit, depth = tile_height);
+    fg_socket(fit = Socket_Fit, depth = tile_height);
 }
 
 // Top face and hole mouths on the bed

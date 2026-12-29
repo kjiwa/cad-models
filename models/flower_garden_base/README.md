@@ -6,7 +6,7 @@ Compatible with the Doloowee Flower Garden building set; not affiliated with Dol
 
 ## Features
 
-- Solid tile, 12 tall like the set's own base, with holes 30 apart.
+- Solid tile, 14 tall, with through holes 30 apart like the holes of the set's base.
 - A tile is 30 wide per column and 30 long per row, so tiles laid side by side continue the grid.
 - Rounded corners and edges.
 
@@ -32,7 +32,7 @@ Compatible with the Doloowee Flower Garden building set; not affiliated with Dol
 ## Fit
 
 - **Holes**: set `Socket_Fit` from the upright sockets of `flower_garden_fit_gauge`.
-- **Seating**: a peg is 13 long and the tile 12 tall. A peg stops 1 proud, with its tip level with the underside, so the tile stays flat on a table.
+- **Height**: the set's base is 12 tall and a peg 13 long. The tile is 14 tall, so a peg pushed in to its shoulder stays clear of the table and the tile lies flat.
 
 ## Printing
 

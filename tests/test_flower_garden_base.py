@@ -1,4 +1,4 @@
-"""Property tests for flower_garden_base: tile size, solid body, hole grid, peg seating depth and refusals."""
+"""Property tests for flower_garden_base: tile size, solid body, hole grid, bore taper and refusals."""
 
 import math
 import os
@@ -16,8 +16,8 @@ from mesh_probe import contains, shell_count  # noqa: E402
 SCAD = os.path.join(REPO_ROOT, "models", "flower_garden_base", "flower_garden_base.scad")
 
 PITCH = 30
-HEIGHT = 12
-SHOULDER, TIP, PEG_LENGTH = 9, 8, 13
+HEIGHT = 14
+MOUTH, TIP, PEG_LENGTH = 9, 8, 13
 CORNER_RADIUS = 8
 TOL = 0.1
 
@@ -49,14 +49,8 @@ def holes(columns, rows):
     return [((i - (columns - 1) / 2) * PITCH, (j - (rows - 1) / 2) * PITCH) for i in range(columns) for j in range(rows)]
 
 
-def peg_radius(distance):
-    """Radius across the ribs of one of the set's pegs, at a distance from its shoulder."""
-    return (SHOULDER - (SHOULDER - TIP) * distance / PEG_LENGTH) / 2
-
-
 def bore_radius(depth):
-    """A peg stops in the hole with its tip level with the underside, so the tile stays flat on a table."""
-    return peg_radius(PEG_LENGTH - HEIGHT + depth)
+    return (MOUTH - (MOUTH - TIP) * depth / PEG_LENGTH) / 2
 
 
 def ring(center, radius, z):
@@ -85,8 +79,8 @@ class FlowerGardenBaseTestCase(unittest.TestCase):
                     for z in (0.3, HEIGHT / 2, HEIGHT - 0.3):
                         self.assertFalse(contains(tris, (hole[0], hole[1], z)), f"hole is closed at {z}")
 
-    def test_a_peg_stops_level_with_the_underside(self):
-        self.assertAlmostEqual(bore_radius(HEIGHT), TIP / 2)
+    def test_holes_have_the_socket_taper_and_outlast_a_peg(self):
+        self.assertGreater(HEIGHT, PEG_LENGTH)
         tris = render()
         for hole in holes(3, 3):
             for depth in (1.0, HEIGHT / 2, HEIGHT - 0.5):
