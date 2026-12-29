@@ -91,14 +91,16 @@ DRAWING_THICKNESS = 0.001;
 STOCK_COLOR = "BurlyWood";
 PRINT_COLOR = "DodgerBlue";
 
-// Stand-ins for the assembly view, not measured parts
+// Footprints of the router base and of the handle, which must not overlap
 BASE_DIAMETER = 152;
+HANDLE_DIAMETER = 32;
+
+// Stand-ins for the assembly view, not measured parts
 BASE_HEIGHT = 75;
 MOTOR_DIAMETER = 90;
 MOTOR_HEIGHT = 200;
 GRIP_DIAMETER = 45;
 BIT_DIAMETER = 19.05;
-HANDLE_DIAMETER = 32;
 HANDLE_HEIGHT = 90;
 PANEL_THICKNESS = 19;
 PANEL_MARGIN = 50;
@@ -132,8 +134,13 @@ assert(
 );
 assert(Screw_Circle_Diameter / 2 - counterbore_radius > Bit_Hole_Diameter / 2, "Counterbores must clear the bit hole");
 assert(
-  Handle_Distance == 0 || (Handle_Distance - COUNTERSINK_DIAMETER / 2 >= Shoulder_Distance && Handle_Distance + COUNTERSINK_DIAMETER / 2 <= tail),
+  Handle_Distance == 0 || (Handle_Distance - COUNTERSINK_DIAMETER / 2 >= Shoulder_Distance && Handle_Distance + HANDLE_DIAMETER / 2 <= tail),
   "Handle_Distance must lie between the shoulder and the tail end"
+);
+assert(Handle_Distance == 0 || Handle_Distance >= (BASE_DIAMETER + HANDLE_DIAMETER) / 2, "Handle_Distance must put the handle behind the router base");
+assert(
+  Handle_Distance == 0 || min([for (p = screw_positions) norm(p - [0, Handle_Distance])]) >= counterbore_radius + COUNTERSINK_DIAMETER / 2,
+  "The handle hole must clear the screw counterbores"
 );
 
 function Mm(value) = str(round(value * 10) / 10);

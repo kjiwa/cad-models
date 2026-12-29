@@ -152,6 +152,12 @@ class PlateTestCase(unittest.TestCase):
             ({"Shoulder_Distance": 400}, "Shoulder_Distance must lie on the plate"),
             ({"Handle_Distance": 302}, "Handle_Distance must lie"),
             ({"Handle_Distance": 15}, "Handle_Distance must lie"),
+            ({"Handle_Distance": 60}, "behind the router base"),
+            ({"Handle_Distance": 66, "Screw_Angle": 0}, "behind the router base"),
+            (
+                {"Plate_Width": 260, "Bit_Distance": 120, "Screw_Circle_Diameter": 200, "Screw_Angle": 0, "Handle_Distance": 100},
+                "clear the screw counterbores",
+            ),
             ({"Bit_Hole_Diameter": 45}, "Bit_Hole_Diameter must stay inside the relief"),
             ({"Part": '"fence"'}, "Part must be"),
         )
