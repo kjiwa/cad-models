@@ -1,4 +1,4 @@
-"""Property tests for flower_garden_insert: screw-held peg, collar, socket bushing, presets and limits."""
+"""Property tests for flower_garden_insert: screw-held peg, collar, socket plug, socket bushing, presets and limits."""
 
 import json
 import os
@@ -25,6 +25,9 @@ INSERT = {"Screw_Diameter": 3, "Screw_Protrusion": 14, "Insert_Diameter": 4}
 INSERT_LENGTH = 5.7
 CLEARANCE_RADIUS = (3 + 0.2) / 2
 POCKET_RADIUS = 4 / 2
+PLUG = {"Part": '"plug"', "Screw_Diameter": 3}
+PLUG_WIDE, PLUG_NARROW, PLUG_LENGTH = 7.95, 7.4, 9
+PLUG_COLLAR = 14
 
 _cache = {}
 
@@ -46,6 +49,10 @@ def preset(name):
 
 def size(tris):
     return fingerprint(tris)["bbox_size_mm"]
+
+
+def plug_radius(z, fit=0):
+    return (PLUG_WIDE + fit + (PLUG_NARROW - PLUG_WIDE) * z / PLUG_LENGTH) / 2
 
 
 @unittest.skipUnless(shutil.which("openscad"), "openscad binary not found on PATH")
@@ -144,6 +151,40 @@ class FlowerGardenInsertTestCase(unittest.TestCase):
         self.assertFalse(contains(tris, (bore - 0.15, 0, 7)))
         self.assertTrue(contains(tris, (bore + 0.15, 0, 7)))
 
+    def test_plug_is_a_cone_with_its_wide_end_on_the_bed(self):
+        for name, tris in (("parameters", render(**PLUG)), ("preset", preset("Stem_Plug"))):
+            with self.subTest(source=name):
+                self.assertEqual(shell_count(tris), 1)
+                self.assertAlmostEqual(size(tris)[2], PLUG_LENGTH, delta=0.01)
+                for z in (2, PLUG_LENGTH - 2):
+                    self.assertTrue(contains(tris, (plug_radius(z) - 0.1, 0, z)), "plug is narrow")
+                    self.assertFalse(contains(tris, (plug_radius(z) + 0.1, 0, z)), "plug is wide")
+                self.assertFalse(contains(tris, (plug_radius(0) - 0.1, 0, 0.05)), "bed edge is square")
+                self.assertTrue(contains(tris, (plug_radius(0) - 1, 0, 0.05)), "face under the screw head is missing")
+
+    def test_plug_hole_clears_the_screw_end_to_end(self):
+        tris = render(**PLUG)
+        for z in (0.05, PLUG_LENGTH / 2, PLUG_LENGTH - 0.05):
+            with self.subTest(z=z):
+                self.assertFalse(contains(tris, (CLEARANCE_RADIUS - 0.1, 0, z)), "screw hole is tight")
+                self.assertTrue(contains(tris, (CLEARANCE_RADIUS + 0.1, 0, z)), "screw hole is wide")
+
+    def test_plug_fit_moves_both_diameters(self):
+        for fit in (-0.2, 0.2):
+            tris = render(Plug_Fit=fit, **PLUG)
+            for z in (2, PLUG_LENGTH - 2):
+                with self.subTest(fit=fit, z=z):
+                    self.assertTrue(contains(tris, (plug_radius(z, fit) - 0.05, 0, z)), "plug is narrow")
+                    self.assertFalse(contains(tris, (plug_radius(z, fit) + 0.05, 0, z)), "plug is wide")
+
+    def test_plug_peg_has_a_collar_that_reaches_past_the_plug(self):
+        tris = preset("Plug_Peg")
+        self.assertEqual(shell_count(tris), 1)
+        self.assertAlmostEqual(size(tris)[2], PLUG_COLLAR + DISC + PEG_LENGTH, delta=0.01)
+        self.assertGreaterEqual(PLUG_COLLAR, PLUG_LENGTH)
+        self.assertFalse(contains(tris, (BORE / 2 - 0.1, 0, PLUG_COLLAR - 0.3)), "collar bore is tight")
+        self.assertTrue(contains(tris, (3, 0, PLUG_COLLAR + 0.3)), "stem seat is missing")
+
     def test_out_of_range_values_are_refused(self):
         cases = [
             ({"Screw_Protrusion": 14}, "reach the peg tip"),
@@ -156,6 +197,11 @@ class FlowerGardenInsertTestCase(unittest.TestCase):
             ({**INSERT, "Insert_Diameter": 5}, "wall at the tip"),
             ({**INSERT, "Insert_Diameter": 3.6}, "ledge around the screw clearance hole"),
             ({**INSERT, "Insert_Length": 0}, "Insert_Length"),
+            ({**PLUG, "Plug_Narrow_Diameter": 8}, "under Plug_Wide_Diameter"),
+            ({**PLUG, "Plug_Narrow_Diameter": 5}, "wall around the screw hole"),
+            ({**PLUG, "Plug_Wide_Diameter": 9}, "socket mouth"),
+            ({**PLUG, "Plug_Fit": 1.1}, "socket mouth"),
+            ({**PLUG, "Plug_Length": 1}, "Plug_Length"),
         ]
         for params, message in cases:
             with self.subTest(**params), self.assertRaisesRegex(RuntimeError, f"Assertion.*{message}"):

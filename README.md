@@ -18,7 +18,7 @@ Parametric, 3D-printable OpenSCAD models, each in its own directory under `model
 - `models/flower_garden_connector` — extender, elbow and splitter for stacking Flower Garden toy pieces
 - `models/flower_garden_dinosaur` — flat dinosaurs that plug into the Flower Garden toy and take flowers on their backs
 - `models/flower_garden_fit_gauge` — sockets and pegs in stepped sizes for tuning the fit of Flower Garden toy parts
-- `models/flower_garden_insert` — screw-held repair peg and wood socket bushing for the Flower Garden toy
+- `models/flower_garden_insert` — screw-held repair peg, socket plug and wood socket bushing for the Flower Garden toy
 - `models/flower_garden_stackable` — flower, leaf and platform pieces that stack in the Flower Garden toy
 - `models/french_cleat_router_template` — router template for cutting a French cleat, with optional dog-bone corner reliefs
 - `models/garage_door_rail_end_cap` — TPU bumper cap for a garage door rail end

@@ -2,16 +2,17 @@ include <BOSL2/std.scad>
 include <flower_garden/flower_garden.scad>
 
 /**
- * Screw-held peg and glued socket bushing for the Doloowee Flower Garden set. The peg repairs a
- * snapped stem, or with no collar mounts on a wooden part. Its screw comes from the other side,
- * down the stem's socket or through the wood, and threads into a pilot hole in the peg, or into
- * a heat-set insert pressed in from the peg tip. The socket glues into a hole drilled in wood.
+ * Screw-held peg, socket plug and glued socket bushing for the Doloowee Flower Garden set. The peg
+ * repairs a snapped stem, or with no collar mounts on a wooden part. Its screw comes from the other
+ * side, down the stem's socket or through the wood, and threads into a pilot hole in the peg, or
+ * into a heat-set insert pressed in from the peg tip. The plug wedges in a socket that lost its
+ * floor and takes the screw head. The socket glues into a hole drilled in wood.
  * Print as modeled, without supports. All dimensions are in millimeters.
  */
 
 /* [Part] */
 // Part to print
-Part = "peg"; // [peg: Peg, socket: Socket]
+Part = "peg"; // [peg: Peg, plug: Plug, socket: Socket]
 
 /* [Peg] */
 // Diametral fit added to the peg, larger for tighter
@@ -44,6 +45,19 @@ Insert_Diameter = 0;
 
 // Length of the heat-set insert
 Insert_Length = 5.7;
+
+/* [Plug] */
+// Socket diameter where the wide end of the plug stops
+Plug_Wide_Diameter = 7.95;
+
+// Socket diameter at the narrow end of the plug
+Plug_Narrow_Diameter = 7.4;
+
+// Length of the plug
+Plug_Length = 9;
+
+// Diametral fit added to the plug, larger to stop nearer the socket mouth
+Plug_Fit = 0;
 
 /* [Socket] */
 // Bushing outer diameter (12.7 for a 1/2 in drilled hole)
@@ -86,6 +100,8 @@ clearance_hole = Screw_Diameter + screw_clearance;
 ledge = Screw_Protrusion - Insert_Length;
 peg_top = Shoulder_Thickness + PEG_LENGTH;
 collar_bore = STEM_DIAMETER + Collar_Fit;
+plug_wide = Plug_Wide_Diameter + Plug_Fit;
+plug_narrow = Plug_Narrow_Diameter + Plug_Fit;
 bushing = Bushing_Diameter - glue_clearance;
 mouth = SOCKET_MOUTH_DIAMETER + Socket_Fit;
 
@@ -113,6 +129,13 @@ module Check_Peg() {
   assert(Collar_Flare >= 0, "Collar_Flare must not be negative");
   assert(Collar_Depth == 0 || Shoulder_Diameter - collar_bore - Collar_Flare >= 4 * edge_rounding, "Collar wall is too thin: raise Shoulder_Diameter");
   assert(Collar_Depth == 0 || Collar_Depth >= 2 * edge_rounding, "Collar_Depth must be 0 or at least twice the edge rounding");
+}
+
+module Check_Plug() {
+  assert(Plug_Length > entry_chamfer + edge_rounding, str("Plug_Length must be over ", entry_chamfer + edge_rounding));
+  assert(Plug_Narrow_Diameter < Plug_Wide_Diameter, "Plug_Narrow_Diameter must be under Plug_Wide_Diameter");
+  assert(plug_wide < SOCKET_MOUTH_DIAMETER, "Plug_Wide_Diameter is too large: the plug would not pass the socket mouth");
+  assert((plug_narrow - clearance_hole) / 2 >= min_wall, str("Plug_Narrow_Diameter is too small: the wall around the screw hole would be under ", min_wall));
 }
 
 module Check_Socket() {
@@ -153,6 +176,15 @@ module Peg() {
   }
 }
 
+// Wide end on the bed, so the screw head bears on the bed face. The chamfer keeps elephant foot off the cone.
+module Plug() {
+  Check_Plug();
+  difference() {
+    cyl(d1 = plug_wide, d2 = plug_narrow, h = Plug_Length, chamfer1 = entry_chamfer, rounding2 = edge_rounding, anchor = BOTTOM);
+    down(join) cyl(d = clearance_hole, h = Plug_Length + 2 * join, anchor = BOTTOM);
+  }
+}
+
 // Flange and socket mouth on the bed; the floor keeps glue out of the bore
 module Socket() {
   Check_Socket();
@@ -166,4 +198,5 @@ module Socket() {
 }
 
 if (Part == "socket") Socket();
+else if (Part == "plug") Plug();
 else Peg();
