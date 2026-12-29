@@ -36,7 +36,7 @@ min_wall = 2;
 min_corner_radius = 2;
 join = 0.01;
 
-thickness = SOCKET_MOUTH_DIAMETER + 2 * (SOCKET_MOUTH_CHAMFER + edge_rounding + edge_margin);
+thickness = fg_lying_thickness(edge_rounding, edge_margin);
 size = Length / 100;
 
 figure = Species == "tyrannosaurus" ? TYRANNOSAURUS
@@ -84,11 +84,6 @@ module Sockets() {
     translate([size * mouth.x, size * mouth.y, thickness / 2]) fg_lying_socket(fit = Socket_Fit);
 }
 
-// The lower edge rounding would otherwise leave a notch under the root of the peg
-module Peg_Root() {
-  cuboid([PEG_SHOULDER_DIAMETER, edge_rounding, edge_rounding], anchor = FRONT + BOTTOM);
-}
-
 module Dinosaur() {
   Check_Length();
   difference() {
@@ -96,7 +91,7 @@ module Dinosaur() {
     Details();
     Sockets();
   }
-  Peg_Root();
+  fg_lying_peg_root(edge_rounding);
   rotate(180) fg_lying_peg(fit = Peg_Fit);
 }
 
