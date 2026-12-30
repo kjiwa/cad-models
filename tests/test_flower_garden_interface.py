@@ -113,14 +113,8 @@ PARTS = [
     ("flower_garden_insert", {}, [_peg((0, 0, 9.6), (0, 0, 1), SQUARE_RIBS)], []),
     (
         "flower_garden_insert",
-        {"Screw_Diameter": "3", "Screw_Protrusion": "14", "Insert_Diameter": "4"},
-        [_peg((0, 0, 9.6), (0, 0, 1), SQUARE_RIBS)],
-        [],
-    ),
-    (
-        "flower_garden_insert",
-        {"Screw_Diameter": "3", "Screw_Protrusion": "12", "Insert_Diameter": "4", "Collar_Depth": "14"},
-        [_peg((0, 0, 15.6), (0, 0, 1), SQUARE_RIBS)],
+        {"Screw_Diameter": "3", "Screw_Head_Height": "3", "Collar_Depth": "14"},
+        [_peg((0, 0, 15.6), (0, 0, 1), SQUARE_RIBS, length=10)],
         [],
     ),
     ("flower_garden_insert", {"Part": '"socket"'}, [], [_socket((0, 0, 0), (0, 0, 1))]),

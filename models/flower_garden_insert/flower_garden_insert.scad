@@ -4,9 +4,9 @@ include <flower_garden/flower_garden.scad>
 /**
  * Screw-held peg, socket plug and glued socket bushing for the Doloowee Flower Garden set. The peg
  * repairs a snapped stem, or with no collar mounts on a wooden part. Its screw comes from the other
- * side, down the stem's socket or through the wood, and threads into a pilot hole in the peg, or
- * into a heat-set insert pressed in from the peg tip. The plug wedges in a socket that lost its
- * floor and takes the screw head. The socket glues into a hole drilled in wood.
+ * side, down the stem's socket or through the wood, and threads into a pilot hole in the peg. The
+ * plug wedges in a socket that lost its floor and holds a heat-set insert; the screw then passes
+ * through the peg and its head forms the tip. The socket glues into a hole drilled in wood.
  * Print as modeled, without supports. All dimensions are in millimeters.
  */
 
@@ -40,11 +40,8 @@ Screw_Diameter = 2.9;
 // Length of screw that sticks out of the stem end or the wood, measured with the screw in place
 Screw_Protrusion = 10.5;
 
-// Hole diameter for a heat-set insert pressed in from the peg tip (0 to disable)
-Insert_Diameter = 0;
-
-// Length of the heat-set insert
-Insert_Length = 5.7;
+// Height of a screw head that forms the peg tip, for a screw driven from the tip (0 to disable)
+Screw_Head_Height = 0;
 
 /* [Plug] */
 // Socket diameter where the wide end of the plug stops
@@ -58,6 +55,12 @@ Plug_Length = 9;
 
 // Diametral fit added to the plug, larger to stop nearer the socket mouth
 Plug_Fit = 0;
+
+// Hole diameter for the heat-set insert pressed into the wide end
+Insert_Diameter = 4;
+
+// Length of the heat-set insert
+Insert_Length = 5.7;
 
 /* [Socket] */
 // Bushing outer diameter (12.7 for a 1/2 in drilled hole)
@@ -81,14 +84,15 @@ pilot_margin = 1;
 screw_clearance = 0.2;
 tip_wall = 1.2;
 glue_clearance = 0.2;
-// One layer left across the pilot hole so the stem seat prints as a plain bridge; the screw pierces it
+// One layer left across the pilot hole so the stem seat prints as a plain bridge; the screw pierces it. A through
+// hole takes two layers of this height to close over the collar bore
 bridge_skin = 0.2;
 edge_rounding = 0.6;
 entry_chamfer = 0.5;
 min_wall = 1.2;
 min_core_wall = 1;
-// The ribs outside this wall carry the peg; it leaves room for the fit gauge's smallest peg
-min_insert_wall = 0.7;
+// A thinner wall bulges when the insert is set
+min_insert_wall = 1.6;
 min_ledge = 0.3;
 floor_thickness = 1;
 join = 0.01;
@@ -96,9 +100,7 @@ join = 0.01;
 pilot = Screw_Diameter * pilot_ratio;
 pilot_depth = Screw_Protrusion + pilot_margin;
 clearance_hole = Screw_Diameter + screw_clearance;
-// The screw end comes flush with the far end of the insert
-ledge = Screw_Protrusion - Insert_Length;
-peg_top = Shoulder_Thickness + PEG_LENGTH;
+peg_length = PEG_LENGTH - max(0, Screw_Head_Height);
 collar_bore = STEM_DIAMETER + Collar_Fit;
 plug_wide = Plug_Wide_Diameter + Plug_Fit;
 plug_narrow = Plug_Narrow_Diameter + Plug_Fit;
@@ -112,17 +114,14 @@ module Check_Screw() {
   assert((core - Screw_Diameter) / 2 >= min_core_wall, "Screw_Diameter is too large: the peg core wall would be under 1");
 }
 
-module Check_Insert() {
-  tip_core = PEG_TIP_DIAMETER + Peg_Fit - 2 * PEG_RIB_HEIGHT;
-  assert(Insert_Length > 0, "Insert_Length must be positive");
-  assert((Insert_Diameter - clearance_hole) / 2 >= min_ledge, str("Insert_Diameter must be at least ", clearance_hole + 2 * min_ledge, " to leave a ledge around the screw clearance hole"));
-  assert(ledge >= min_wall, str("Screw_Protrusion is too short: the ledge under the insert would be under ", min_wall));
-  assert(Screw_Protrusion <= peg_top - PEG_TIP_ROUNDING, "Screw_Protrusion is too long: the insert would reach the rounded rim of the peg tip");
-  assert((tip_core - Insert_Diameter) / 2 >= min_insert_wall, str("Insert_Diameter is too large: the peg wall at the tip would be under ", min_insert_wall));
+module Check_Through_Screw() {
+  core = fg_peg_diameter(peg_length, Peg_Fit) - 2 * PEG_RIB_HEIGHT;
+  assert(Screw_Head_Height <= PEG_LENGTH / 2, str("Screw_Head_Height must be at most ", PEG_LENGTH / 2));
+  assert((core - clearance_hole) / 2 >= min_core_wall, "Screw_Diameter is too large: the peg core wall would be under 1");
 }
 
 module Check_Peg() {
-  if (Insert_Diameter > 0) Check_Insert();
+  if (Screw_Head_Height > 0) Check_Through_Screw();
   else Check_Screw();
   assert(Shoulder_Thickness >= edge_rounding, "Shoulder_Thickness must be at least the edge rounding");
   assert(Shoulder_Diameter >= PEG_SHOULDER_DIAMETER + 2 * edge_rounding, "Shoulder_Diameter is too small for the peg");
@@ -136,6 +135,11 @@ module Check_Plug() {
   assert(Plug_Narrow_Diameter < Plug_Wide_Diameter, "Plug_Narrow_Diameter must be under Plug_Wide_Diameter");
   assert(plug_wide < SOCKET_MOUTH_DIAMETER, "Plug_Wide_Diameter is too large: the plug would not pass the socket mouth");
   assert((plug_narrow - clearance_hole) / 2 >= min_wall, str("Plug_Narrow_Diameter is too small: the wall around the screw hole would be under ", min_wall));
+  pocket_end = plug_wide - (plug_wide - plug_narrow) * Insert_Length / Plug_Length;
+  assert(Insert_Length > 0, "Insert_Length must be positive");
+  assert((Insert_Diameter - clearance_hole) / 2 >= min_ledge, str("Insert_Diameter must be at least ", clearance_hole + 2 * min_ledge, " to leave a ledge around the screw clearance hole"));
+  assert(Plug_Length - Insert_Length >= min_wall, str("Plug_Length is too short: the ledge under the insert would be under ", min_wall));
+  assert((pocket_end - Insert_Diameter) / 2 >= min_insert_wall, str("Insert_Diameter is too large: the plug wall around the insert would be under ", min_insert_wall));
 }
 
 module Check_Socket() {
@@ -153,35 +157,52 @@ module Peg_Body() {
   Collar();
   up(Collar_Depth) {
     cyl(d = Shoulder_Diameter, h = Shoulder_Thickness, rounding2 = edge_rounding, anchor = BOTTOM);
-    up(Shoulder_Thickness) fg_peg(fit = Peg_Fit);
+    up(Shoulder_Thickness) fg_peg(length = peg_length, fit = Peg_Fit);
   }
 }
 
-// Cutter. Datum: seat at z = 0. The pilot hole stops short of the tip. With an insert the screw passes a clearance
-// hole to a ledge, and the pocket above it runs out through the tip so the insert is pulled against the ledge.
-module Screw_Hole(skin) {
-  if (Insert_Diameter > 0) {
-    up(skin) cyl(d = clearance_hole, h = ledge - skin + join, anchor = BOTTOM);
-    up(ledge) cyl(d = Insert_Diameter, h = peg_top - ledge + join, anchor = BOTTOM);
-  } else up(skin) cyl(d = pilot, h = pilot_depth - skin, anchor = BOTTOM);
+// Cutter. Datum: seat at z = 0. Stops short of the tip.
+module Pilot_Hole() {
+  skin = Collar_Depth > 0 ? bridge_skin : -join;
+  up(skin) cyl(d = pilot, h = pilot_depth - skin, anchor = BOTTOM);
+}
+
+// Cutter. Datum: seat at z = 0, over the collar bore. Beside a slot, then across it, every bridge is a straight line
+// anchored at both ends; a round hole in the first layer would start in mid air.
+module Seat_Steps() {
+  down(join) intersection() {
+    cuboid([collar_bore, clearance_hole, bridge_skin + join], anchor = BOTTOM);
+    cyl(d = collar_bore, h = bridge_skin + join, anchor = BOTTOM);
+  }
+  up(bridge_skin - join) cuboid([clearance_hole, clearance_hole, bridge_skin + join], anchor = BOTTOM);
+}
+
+// Cutter. Datum: seat at z = 0. Runs out through the tip.
+module Through_Hole() {
+  start = Collar_Depth > 0 ? 2 * bridge_skin : 0;
+  if (Collar_Depth > 0) Seat_Steps();
+  up(start - join) cyl(d = clearance_hole, h = Shoulder_Thickness + peg_length - start + 2 * join, anchor = BOTTOM);
 }
 
 // Collar rim on the bed, peg up
 module Peg() {
   Check_Peg();
-  skin = Collar_Depth > 0 ? bridge_skin : -join;
   difference() {
     Peg_Body();
-    up(Collar_Depth) Screw_Hole(skin);
+    up(Collar_Depth)
+      if (Screw_Head_Height > 0) Through_Hole();
+      else Pilot_Hole();
   }
 }
 
-// Wide end on the bed, so the screw head bears on the bed face. The chamfer keeps elephant foot off the cone.
+// Wide end on the bed, where the insert goes in: the screw pulls it against the ledge and the plug into the taper.
+// The chamfer keeps elephant foot off the cone.
 module Plug() {
   Check_Plug();
   difference() {
     cyl(d1 = plug_wide, d2 = plug_narrow, h = Plug_Length, chamfer1 = entry_chamfer, rounding2 = edge_rounding, anchor = BOTTOM);
     down(join) cyl(d = clearance_hole, h = Plug_Length + 2 * join, anchor = BOTTOM);
+    down(join) cyl(d = Insert_Diameter, h = Insert_Length + join, anchor = BOTTOM);
   }
 }
 

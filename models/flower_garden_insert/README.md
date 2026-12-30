@@ -7,9 +7,9 @@ Compatible with the Doloowee Flower Garden building set; not affiliated with Dol
 ## Features
 
 - Full-length ribbed taper peg with a shoulder disc and a pilot hole in its seat. The screw comes from the other side and gives the peg a steel core.
-- Optional pocket for a heat-set insert, pressed in from the peg tip and pulled against a ledge by a machine screw.
+- Optional through hole, for a machine screw driven from the peg tip with its head forming the tip.
 - Tapered collar that grips the stem, or none for mounting on wood.
-- Tapered plug that wedges in a socket whose floor broke out and gives the screw head a seat.
+- Tapered plug that wedges in a socket whose floor broke out and holds a heat-set insert for that screw.
 - Flanged socket bushing with the tapered bore and a closed floor, for a drilled hole.
 
 <!-- BEGIN GENERATED -->
@@ -39,8 +39,7 @@ Compatible with the Doloowee Flower Garden building set; not affiliated with Dol
 | --- | --- | --- | --- |
 | `Screw_Diameter` | `2.9` |  | Screw thread diameter (2.9 for a #4 screw, 3 for M3) |
 | `Screw_Protrusion` | `10.5` |  | Length of screw that sticks out of the stem end or the wood, measured with the screw in place |
-| `Insert_Diameter` | `0` |  | Hole diameter for a heat-set insert pressed in from the peg tip (0 to disable) |
-| `Insert_Length` | `5.7` |  | Length of the heat-set insert |
+| `Screw_Head_Height` | `0` |  | Height of a screw head that forms the peg tip, for a screw driven from the tip (0 to disable) |
 
 ### Plug
 
@@ -50,6 +49,8 @@ Compatible with the Doloowee Flower Garden building set; not affiliated with Dol
 | `Plug_Narrow_Diameter` | `7.4` |  | Socket diameter at the narrow end of the plug |
 | `Plug_Length` | `9` |  | Length of the plug |
 | `Plug_Fit` | `0` |  | Diametral fit added to the plug, larger to stop nearer the socket mouth |
+| `Insert_Diameter` | `4` |  | Hole diameter for the heat-set insert pressed into the wide end |
+| `Insert_Length` | `5.7` |  | Length of the heat-set insert |
 
 ### Socket
 
@@ -64,7 +65,6 @@ Compatible with the Doloowee Flower Garden building set; not affiliated with Dol
 
 - `Wood_Peg`
 - `Wood_Socket`
-- `Heat_Set_Peg`
 - `Stem_Plug`
 - `Plug_Peg`
 
@@ -74,13 +74,14 @@ Compatible with the Doloowee Flower Garden building set; not affiliated with Dol
 
 Use a #4 pan head or round head screw that forms its own thread, such as a wood or sheet metal screw. A countersunk head wedges into the hole it sits on. Put the screw in place first, measure how far it sticks out, and set `Screw_Protrusion`. The pilot hole is 1 deeper than that and stops short of the peg tip.
 
+Set `Screw_Head_Height` to the height of a socket head to drive a machine screw from the peg tip instead. The peg is that much shorter, the hole runs through it and `Screw_Protrusion` is unused. With a collar, the stem seat closes over the bore in two layers, a slot and then a square, so it prints without supports or a skin to pierce.
+
 ## Heat-set insert
 
-Set `Insert_Diameter` to hold the peg with a machine screw and a heat-set insert in place of a screw that forms its own thread. The screw passes a clearance hole from the seat. The insert sits in a pocket that runs out through the peg tip, so tightening pulls it against the ledge under it. The `Heat_Set_Peg` preset takes an M3 insert 5.7 long in a 4 hole and an M3 screw that sticks out 14, which an M3 x 16 does in the stem repair.
+The plug takes a heat-set insert in its wide end. A machine screw passes down through the peg into it, so tightening pulls the insert against the ledge under it and the plug into the socket's taper. The `Stem_Plug` preset takes an M3 insert 5.7 long in a 4 hole.
 
-- **Insert**: measure yours. Set `Insert_Length` to its length and `Insert_Diameter` to the hole its maker recommends, close to the width of its smooth leading end.
-- **Screw**: socket head cap or pan head, flat under the head. Set `Screw_Diameter`, put the screw in place, measure how far it sticks out and set `Screw_Protrusion`. Its end then comes flush with the far end of the insert. A protrusion of `Shoulder_Thickness` plus 12.5 brings the insert up to the rounded rim of the peg tip, the highest it goes. A shorter one leaves it deeper, where setting it takes a soldering tip thinner than the pocket.
-- **Setting**: a machine screw does not cut through the skin at the stem seat, so first push a 3 drill bit down the pocket from the tip to clear it. Press the insert in from the tip, leading end first, until it stops on the ledge. Once it has cooled, turn the screw into it by hand from the seat. If plastic pushed ahead of the insert blocks the hole, clear it with the drill bit from the seat. Try the peg in a socket and file down any rib the heat has swollen.
+- **Insert**: measure yours. Set `Insert_Length` to its length and `Insert_Diameter` to the hole its maker recommends, close to the width of its smooth leading end. A pocket that leaves less than 1.6 of plug around it is refused.
+- **Setting**: drill a 5/16 in hole in scrap wood and stand the plug in it narrow end down. Press the insert into the wide face, leading end first, with a soldering iron until it is flush.
 
 ## Printing
 
@@ -93,22 +94,23 @@ Set `Insert_Diameter` to hold the peg with a machine screw and a heat-set insert
 For a stem that snapped where the peg begins, which leaves the socket open at its floor.
 
 1. Square the broken stem end with a knife or sandpaper.
-2. For a machine screw and a heat-set insert, drill the hole at the break to clear the thread, 1/8 in for M3. The screw then clamps the peg and does not thread into the stem.
-3. Drop the screw down the socket, head up, so its thread comes out of the hole at the break. Measure how far it sticks out and set `Screw_Protrusion`. A 1/2 in screw sticks out about 10.5.
-4. Measure the stem at the break and at `Collar_Depth` above it, and set `Collar_Flare` to the difference.
-5. Print the peg, set the heat-set insert if it takes one, and slide the collar over the stem. Raise `Collar_Fit` if it does not slide on.
-6. Drive the screw from inside the socket with a long thin driver until the peg seats, and stop when snug. A screw that forms its own thread first pierces a one-layer skin at the stem seat, left so the seat prints flat.
-7. Check that another piece still plugs into the socket, then pull and bend the joint hard before returning it to a child.
+2. Drop the screw down the socket, head up, so its thread comes out of the hole at the break. Measure how far it sticks out and set `Screw_Protrusion`. A 1/2 in screw sticks out about 10.5.
+3. Measure the stem at the break and at `Collar_Depth` above it, and set `Collar_Flare` to the difference.
+4. Print the peg and slide the collar over the stem. Raise `Collar_Fit` if it does not slide on.
+5. Drive the screw from inside the socket with a long thin driver until the peg seats, and stop when snug. It first pierces a one-layer skin at the stem seat, left so the seat prints flat.
+6. Check that another piece still plugs into the socket, then pull and bend the joint hard before returning it to a child.
 
 ### Broken socket floor
 
-For a stem whose socket floor broke out with the peg, which leaves the screw head no seat. A plug wedges in the socket's taper and takes the head. Use the `Stem_Plug` and `Plug_Peg` presets with an M3 socket head cap screw and a heat-set insert. The collar of `Plug_Peg` is 14 deep, so it backs the thin stem wall wherever the plug wedges.
+For a stem whose socket floor broke out with the peg, which leaves no seat for a screw head in the socket. A plug wedges in the socket's taper and holds an insert, and the screw goes in from the peg tip. Use the `Stem_Plug` and `Plug_Peg` presets with an M3 heat-set insert 5.7 long, an M3 x 25 socket head cap screw and a 2.5 hex key. The collar of `Plug_Peg` is 14 deep, so it backs the thin stem wall wherever the plug wedges.
 
-1. Cut the stem off square just above the floor and sand the end flat. Measure it as in step 4 above.
-2. Print the plug. Drop it down the socket narrow end first, press it home with a rod and measure from the socket mouth to its top. In a socket 32 deep it belongs 18 to 21 down. Higher, the plug wedges above the collar. Lower, it comes within 2 of the cut end, and tightening draws it further. Push it back out from the cut end.
-3. Outside that range, change `Plug_Fit` by 0.06 for each 1 the plug has to move, positive toward the mouth, and print again. A plug that rocks has the wrong taper: change `Plug_Narrow_Diameter` alone.
-4. With the plug in place, drop the screw through it and measure how far it sticks out of the cut end. Set `Screw_Protrusion`. An M3 x 25 sticks out about 12. Past `Shoulder_Thickness` plus 12.5 the peg is refused: use a shorter screw. Clear the plug's hole with a 3 drill bit if the screw binds.
-5. Finish with steps 5 to 7 above.
+1. Cut the stem off square just above the floor, 30 to 31.5 from the socket mouth, and sand the end flat. Do not take it shorter.
+2. Print the plug and the peg. In the slicer preview, the two layers where the collar closes show a slot, then a square.
+3. Slide the peg's collar over the stem end and measure from the socket mouth to the collar's top. A seated stem reads its length from the mouth less 14. More than 0.5 over that, the collar jams: raise `Collar_Fit` by 0.1 for each 1 over and print again.
+4. Before setting the insert, measure the socket's depth beside its wall. Drop the plug in narrow end first, press it home with a rod and measure from the mouth to its top. In a socket 32 deep it belongs 18 to 21 down, without rocking, and at least 10 less than the socket's depth, so it stops on the taper and not on what is left of the floor. Otherwise change `Plug_Fit` by 0.06 for each 1 the plug has to move to reach 19.5, positive toward the mouth, and print again. A plug that rocks has the wrong taper: change `Plug_Narrow_Diameter` alone. Push it back out through the floor opening with the hex key.
+5. Set the insert as under [Heat-set insert](#heat-set-insert). Repeat the plug reading of step 4; a bulge shows as a shallower reading.
+6. Slide the peg's collar over the stem and seat the plug from the mouth. Pass the screw through the peg tip and the floor opening into the plug, and tighten it until snug. If the screw binds, clear the opening with a 1/8 in bit turned by hand.
+7. Finish with step 6 above. No glue: it does not hold the stem plastic on a flexing joint, and a glued peg cannot be retightened or replaced.
 
 ## Wood
 
