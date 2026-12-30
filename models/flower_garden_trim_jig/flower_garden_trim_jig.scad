@@ -32,18 +32,20 @@ beam_width = 14;
 // Under a 20 N press the stop rocks 0.4 on a beam 4 tall and 0.05 on one 8 tall
 beam_height = 8;
 min_wall = 3;
+// The stem swells toward the socket rim, so it needs this much over the beam at the foot
+beam_gap = 3;
 corner_radius = 3;
 // Keeps elephant foot off the reference face
 bed_chamfer = 0.5;
 
 channel_diameter = Stem_Diameter + channel_clearance;
-max_channel_diameter = 2 * (min(foot_width / 2, axis_height) - min_wall);
+max_channel_diameter = 2 * min(foot_width / 2 - min_wall, axis_height - beam_height - beam_gap);
 length = Trim_Length + stop_thickness;
 
 module Check_Jig() {
   assert(Trim_Length > foot_thickness + cone_height, str("Trim_Length must be over ", foot_thickness + cone_height, " to clear the foot and the cone"));
   assert(Stem_Diameter > 0, "Stem_Diameter must be positive");
-  assert(channel_diameter <= max_channel_diameter, str("Stem_Diameter must be at most ", max_channel_diameter - channel_clearance, " to leave the foot its walls"));
+  assert(channel_diameter <= max_channel_diameter, str("Stem_Diameter must be at most ", max_channel_diameter - channel_clearance, " to leave the foot its walls and clear the beam"));
 }
 
 // Upright block from x to x + thickness, its far corners rounded so the face at x stays whole

@@ -30,6 +30,7 @@ REFUSED = [
     ({"Stem_Diameter": 0}, "Stem_Diameter"),
     ({"Stem_Diameter": -1}, "Stem_Diameter"),
     ({"Stem_Diameter": 28}, "Stem_Diameter"),
+    ({"Stem_Diameter": 13}, "clear the beam"),
 ]
 
 _cache = {}
