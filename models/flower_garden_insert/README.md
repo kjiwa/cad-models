@@ -74,7 +74,7 @@ Compatible with the Doloowee Flower Garden building set; not affiliated with Dol
 
 Use a #4 pan head or round head screw that forms its own thread, such as a wood or sheet metal screw. A countersunk head wedges into the hole it sits on. Put the screw in place first, measure how far it sticks out, and set `Screw_Protrusion`. The pilot hole is 1 deeper than that and stops short of the peg tip.
 
-Set `Screw_Head_Height` to the height of a socket head to drive a machine screw from the peg tip instead. The peg is that much shorter, the hole runs through it and `Screw_Protrusion` is unused. With a collar, the stem seat closes over the bore in two layers, a slot and then a square, so it prints without supports or a skin to pierce.
+Set `Screw_Head_Height` to the height of a socket head to drive a machine screw from the peg tip instead. The peg is that much shorter, the hole runs through it and `Screw_Protrusion` is unused. With a collar, the stem seat closes over the bore in two layers, a slot and then a square, so it prints without supports.
 
 ## Heat-set insert
 
@@ -107,7 +107,7 @@ For a stem whose socket floor broke out with the peg, which leaves no seat for a
 1. Cut the stem off square just above the floor, 30 to 31.5 from the socket mouth, and sand the end flat. Do not take it shorter.
 2. Print the plug and the peg. In the slicer preview, the two layers where the collar closes show a slot, then a square.
 3. Slide the peg's collar over the stem end and measure from the socket mouth to the collar's top. A seated stem reads its length from the mouth less 14. More than 0.5 over that, the collar jams: raise `Collar_Fit` by 0.1 for each 1 over and print again.
-4. Before setting the insert, measure the socket's depth beside its wall. Drop the plug in narrow end first, press it home with a rod and measure from the mouth to its top. In a socket 32 deep it belongs 18 to 21 down, without rocking, and at least 10 less than the socket's depth, so it stops on the taper and not on what is left of the floor. Otherwise change `Plug_Fit` by 0.06 for each 1 the plug has to move to reach 19.5, positive toward the mouth, and print again. A plug that rocks has the wrong taper: change `Plug_Narrow_Diameter` alone. Push it back out through the floor opening with the hex key.
+4. Before setting the insert, measure the socket's depth beside its wall. Drop the plug in narrow end first, press it home with a rod and measure from the mouth to its top. In a socket 32 deep it belongs 18 to 21 down, without rocking, and at least 10 less than the socket's depth, so it stops on the taper and not on what is left of the floor. Otherwise change `Plug_Fit` by 0.06 for each 1 the plug has to move to reach 19.5, positive toward the mouth, and print again. Below about -0.4 the plug is refused, because the wall around the insert gets too thin. A plug that rocks has the wrong taper: change `Plug_Narrow_Diameter` alone. Push it back out through the floor opening with the hex key.
 5. Set the insert as under [Heat-set insert](#heat-set-insert). Repeat the plug reading of step 4; a bulge shows as a shallower reading.
 6. Slide the peg's collar over the stem and seat the plug from the mouth. Pass the screw through the peg tip and the floor opening into the plug, and tighten it until snug. If the screw binds, clear the opening with a 1/8 in bit turned by hand.
 7. Finish with step 6 above. No glue: it does not hold the stem plastic on a flexing joint, and a glued peg cannot be retightened or replaced.

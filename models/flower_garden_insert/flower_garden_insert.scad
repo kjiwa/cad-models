@@ -139,7 +139,7 @@ module Check_Plug() {
   assert(Insert_Length > 0, "Insert_Length must be positive");
   assert((Insert_Diameter - clearance_hole) / 2 >= min_ledge, str("Insert_Diameter must be at least ", clearance_hole + 2 * min_ledge, " to leave a ledge around the screw clearance hole"));
   assert(Plug_Length - Insert_Length >= min_wall, str("Plug_Length is too short: the ledge under the insert would be under ", min_wall));
-  assert((pocket_end - Insert_Diameter) / 2 >= min_insert_wall, str("Insert_Diameter is too large: the plug wall around the insert would be under ", min_insert_wall));
+  assert((pocket_end - Insert_Diameter) / 2 >= min_insert_wall, str("The plug wall around the insert would be under ", min_insert_wall, ": lower Insert_Diameter or raise Plug_Fit"));
 }
 
 module Check_Socket() {

@@ -206,6 +206,7 @@ class FlowerGardenInsertTestCase(unittest.TestCase):
             ({**THROUGH, "Screw_Head_Height": 7}, "Screw_Head_Height"),
             ({**THROUGH, "Screw_Diameter": 4.5}, "core wall"),
             ({**PLUG, "Insert_Diameter": 4.6}, "wall around the insert"),
+            ({**PLUG, "Plug_Fit": -0.5}, "raise Plug_Fit"),
             ({**PLUG, "Insert_Diameter": 3.6}, "ledge around the screw clearance hole"),
             ({**PLUG, "Insert_Length": 0}, "Insert_Length"),
             ({**PLUG, "Plug_Length": 6.5}, "ledge under the insert"),
