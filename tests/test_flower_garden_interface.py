@@ -118,6 +118,7 @@ PARTS = [
         [],
     ),
     ("flower_garden_insert", {"Part": '"socket"'}, [], [_socket((0, 0, 0), (0, 0, 1))]),
+    ("flower_garden_trim_jig", {}, [], []),
     *[_dinosaur(species) for species in SPECIES],
     _dinosaur("stegosaurus", 130),
     _connector({}, [0]),
@@ -130,7 +131,7 @@ PARTS = [
 ]
 
 
-# Parts a child handles. The gauge is an adult's tool and an insert is fastened to another part.
+# Parts a child handles. The gauge and the trim jig are an adult's tools and an insert is fastened to another part.
 CHILD_MODELS = ("flower_garden_base", "flower_garden_connector", "flower_garden_dinosaur", "flower_garden_stackable")
 # Longest line inside the small parts test cylinder of 16 CFR 1501.4, 2.25 in long by 1.25 in wide
 CYLINDER_DIAGONAL = math.hypot(2.25, 1.25) * 25.4
