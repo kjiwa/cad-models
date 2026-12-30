@@ -7,12 +7,6 @@
         "Wood_Socket": {
             "Part": "socket"
         },
-        "Heat_Set_Peg": {
-            "Part": "peg",
-            "Screw_Diameter": "3",
-            "Screw_Protrusion": "14",
-            "Insert_Diameter": "4"
-        },
         "Stem_Plug": {
             "Part": "plug",
             "Screw_Diameter": "3"
@@ -21,8 +15,9 @@
             "Part": "peg",
             "Collar_Depth": "14",
             "Screw_Diameter": "3",
-            "Screw_Protrusion": "12",
-            "Insert_Diameter": "4"
+            "Screw_Head_Height": "3",
+            "Collar_Flare": "1.4",
+            "Shoulder_Diameter": "14"
         }
     },
     "fileFormatVersion": "1"

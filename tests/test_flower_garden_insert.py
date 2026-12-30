@@ -1,4 +1,4 @@
-"""Property tests for flower_garden_insert: screw-held peg, collar, socket plug, socket bushing, presets and limits."""
+"""Property tests for flower_garden_insert: screw-held peg, collar, socket plug with its insert, socket bushing, presets and limits."""
 
 import json
 import os
@@ -21,13 +21,16 @@ BORE, FLARE = 9.2, 1
 PILOT_RADIUS = 2.9 * 0.85 / 2
 PILOT_DEPTH = 10.5 + 1
 HEIGHT = COLLAR + DISC + PEG_LENGTH
-INSERT = {"Screw_Diameter": 3, "Screw_Protrusion": 14, "Insert_Diameter": 4}
-INSERT_LENGTH = 5.7
+THROUGH = {"Screw_Diameter": 3, "Screw_Head_Height": 3}
+THROUGH_LENGTH = PEG_LENGTH - 3
 CLEARANCE_RADIUS = (3 + 0.2) / 2
+LAYER = 0.2
+INSERT_LENGTH = 5.7
 POCKET_RADIUS = 4 / 2
+POCKET_WALL = 1.55
 PLUG = {"Part": '"plug"', "Screw_Diameter": 3}
 PLUG_WIDE, PLUG_NARROW, PLUG_LENGTH = 7.95, 7.4, 9
-PLUG_COLLAR = 14
+PLUG_COLLAR, PLUG_FLARE, PLUG_DIAMETER = 14, 1.4, 14
 
 _cache = {}
 
@@ -79,35 +82,33 @@ class FlowerGardenInsertTestCase(unittest.TestCase):
         self.assertFalse(contains(tris, (0, 0, COLLAR + 8.8)), "pilot hole is short")
         self.assertTrue(contains(tris, (0, 0, COLLAR + 9.2)), "pilot hole is deep")
 
-    def test_insert_pocket_runs_from_a_ledge_through_the_tip(self):
-        ledge = COLLAR + 14 - INSERT_LENGTH
-        for name, tris in (("parameters", render(**INSERT)), ("preset", preset("Heat_Set_Peg"))):
-            with self.subTest(source=name):
-                self.assertEqual(shell_count(tris), 1, "the pocket should open the screw hole to the tip")
-                self.assertTrue(contains(tris, (0, 0, COLLAR + 0.1)), "seat skin is missing")
-                for z in (COLLAR + 0.3, ledge - 0.2):
-                    self.assertFalse(contains(tris, (CLEARANCE_RADIUS - 0.1, 0, z)), "clearance hole is tight")
-                    self.assertTrue(contains(tris, (CLEARANCE_RADIUS + 0.1, 0, z)), "clearance hole is wide")
-                for z in (ledge + 0.2, HEIGHT - 0.1):
-                    self.assertFalse(contains(tris, (POCKET_RADIUS - 0.1, 0, z)), "insert pocket is tight")
-                    self.assertTrue(contains(tris, (POCKET_RADIUS + 0.1, 0, z)), "insert pocket is wide")
-
-    def test_insert_ledge_follows_the_screw_protrusion(self):
-        tris = render(**{**INSERT, "Screw_Protrusion": 10})
-        between = (CLEARANCE_RADIUS + POCKET_RADIUS) / 2
-        ledge = COLLAR + 10 - INSERT_LENGTH
-        self.assertTrue(contains(tris, (between, 0, ledge - 0.2)), "ledge is low")
-        self.assertFalse(contains(tris, (between, 0, ledge + 0.2)), "ledge is high")
-
-    def test_insert_peg_takes_the_fit_gauge_offsets(self):
-        for fit in (-0.4, 0.4):
-            with self.subTest(fit=fit):
-                self.assertEqual(shell_count(render(Peg_Fit=fit, **INSERT)), 1)
-
-    def test_wood_peg_takes_an_insert_through_an_open_hole(self):
-        tris = render(Collar_Depth=0, **INSERT)
+    def test_through_peg_is_open_from_the_seat_to_the_tip(self):
+        tris = render(**THROUGH)
+        height = COLLAR + DISC + THROUGH_LENGTH
         self.assertEqual(shell_count(tris), 1)
-        for z in (0.05, DISC + PEG_LENGTH - 0.05):
+        self.assertAlmostEqual(size(tris)[2], height, delta=0.01)
+        for z in (COLLAR + 0.1, COLLAR + 0.3, COLLAR + 0.5, COLLAR + DISC + 0.1, height - 0.05):
+            with self.subTest(z=z):
+                self.assertFalse(contains(tris, (0, 0, z)), "screw hole is blocked")
+        for z in (COLLAR + 0.5, height - 0.6):
+            with self.subTest(z=z):
+                self.assertFalse(contains(tris, (CLEARANCE_RADIUS - 0.1, 0, z)), "clearance hole is tight")
+                self.assertTrue(contains(tris, (CLEARANCE_RADIUS + 0.1, 0, z)), "clearance hole is wide")
+
+    def test_through_peg_seat_steps_from_a_slot_to_a_square(self):
+        tris = render(**THROUGH)
+        slot, square = COLLAR + LAYER / 2, COLLAR + 1.5 * LAYER
+        inside, outside = CLEARANCE_RADIUS - 0.1, CLEARANCE_RADIUS + 0.1
+        self.assertFalse(contains(tris, (BORE / 2 - 0.5, 0, slot)), "slot does not cross the bore")
+        self.assertTrue(contains(tris, (0, outside, slot)), "slot is wide")
+        self.assertFalse(contains(tris, (inside, inside, square)), "square is missing its corners")
+        self.assertTrue(contains(tris, (outside, 0, square)), "second layer is still a slot")
+        self.assertTrue(contains(tris, (inside, inside, COLLAR + 2.5 * LAYER)), "hole above the steps is not round")
+
+    def test_through_wood_peg_is_open_at_both_ends(self):
+        tris = render(Collar_Depth=0, **THROUGH)
+        self.assertEqual(shell_count(tris), 1)
+        for z in (0.05, DISC + THROUGH_LENGTH - 0.05):
             self.assertFalse(contains(tris, (0, 0, z)), "screw hole is blocked")
 
     def test_collar_bore_grips_the_stem(self):
@@ -162,12 +163,17 @@ class FlowerGardenInsertTestCase(unittest.TestCase):
                 self.assertFalse(contains(tris, (plug_radius(0) - 0.1, 0, 0.05)), "bed edge is square")
                 self.assertTrue(contains(tris, (plug_radius(0) - 1, 0, 0.05)), "face under the screw head is missing")
 
-    def test_plug_hole_clears_the_screw_end_to_end(self):
-        tris = render(**PLUG)
-        for z in (0.05, PLUG_LENGTH / 2, PLUG_LENGTH - 0.05):
-            with self.subTest(z=z):
-                self.assertFalse(contains(tris, (CLEARANCE_RADIUS - 0.1, 0, z)), "screw hole is tight")
-                self.assertTrue(contains(tris, (CLEARANCE_RADIUS + 0.1, 0, z)), "screw hole is wide")
+    def test_plug_insert_pocket_opens_on_the_wide_face(self):
+        for name, tris in (("parameters", render(**PLUG)), ("preset", preset("Stem_Plug"))):
+            with self.subTest(source=name):
+                for z in (0.6, INSERT_LENGTH - 0.2):
+                    self.assertFalse(contains(tris, (POCKET_RADIUS - 0.1, 0, z)), "insert pocket is tight")
+                    self.assertTrue(contains(tris, (POCKET_RADIUS + 0.1, 0, z)), "insert pocket is wide")
+                    self.assertTrue(contains(tris, (POCKET_RADIUS + POCKET_WALL, 0, z)), "pocket wall is thin")
+                self.assertFalse(contains(tris, (0, 0, 0.05)), "insert pocket is closed at the wide face")
+                for z in (INSERT_LENGTH + 0.2, PLUG_LENGTH - 0.05):
+                    self.assertFalse(contains(tris, (CLEARANCE_RADIUS - 0.1, 0, z)), "screw hole is tight")
+                    self.assertTrue(contains(tris, (CLEARANCE_RADIUS + 0.1, 0, z)), "screw hole is wide")
 
     def test_plug_fit_moves_both_diameters(self):
         for fit in (-0.2, 0.2):
@@ -180,10 +186,15 @@ class FlowerGardenInsertTestCase(unittest.TestCase):
     def test_plug_peg_has_a_collar_that_reaches_past_the_plug(self):
         tris = preset("Plug_Peg")
         self.assertEqual(shell_count(tris), 1)
-        self.assertAlmostEqual(size(tris)[2], PLUG_COLLAR + DISC + PEG_LENGTH, delta=0.01)
+        self.assertAlmostEqual(size(tris)[2], PLUG_COLLAR + DISC + THROUGH_LENGTH, delta=0.01)
+        self.assertAlmostEqual(size(tris)[0], PLUG_DIAMETER, delta=0.1)
         self.assertGreaterEqual(PLUG_COLLAR, PLUG_LENGTH)
-        self.assertFalse(contains(tris, (BORE / 2 - 0.1, 0, PLUG_COLLAR - 0.3)), "collar bore is tight")
-        self.assertTrue(contains(tris, (3, 0, PLUG_COLLAR + 0.3)), "stem seat is missing")
+        for z in (0.7, PLUG_COLLAR - 0.3):
+            radius = (BORE + PLUG_FLARE * (PLUG_COLLAR - z) / PLUG_COLLAR) / 2
+            self.assertFalse(contains(tris, (radius - 0.1, 0, z)), "collar bore is tight")
+            self.assertTrue(contains(tris, (radius + 0.1, 0, z)), "collar bore is loose")
+        self.assertTrue(contains(tris, (3, 0, PLUG_COLLAR + 0.5)), "stem seat is missing")
+        self.assertFalse(contains(tris, (0, 0, PLUG_COLLAR + DISC + THROUGH_LENGTH - 0.05)), "peg tip is closed")
 
     def test_out_of_range_values_are_refused(self):
         cases = [
@@ -192,11 +203,13 @@ class FlowerGardenInsertTestCase(unittest.TestCase):
             ({"Screw_Diameter": 5}, "core wall"),
             ({"Collar_Flare": 2}, "Collar wall"),
             ({"Part": '"socket"', "Bushing_Diameter": 11}, "wall"),
-            ({**INSERT, "Screw_Protrusion": 6}, "ledge"),
-            ({**INSERT, "Screw_Protrusion": 14.4}, "rim of the peg tip"),
-            ({**INSERT, "Insert_Diameter": 5}, "wall at the tip"),
-            ({**INSERT, "Insert_Diameter": 3.6}, "ledge around the screw clearance hole"),
-            ({**INSERT, "Insert_Length": 0}, "Insert_Length"),
+            ({**THROUGH, "Screw_Head_Height": 7}, "Screw_Head_Height"),
+            ({**THROUGH, "Screw_Diameter": 4.5}, "core wall"),
+            ({**PLUG, "Insert_Diameter": 4.6}, "wall around the insert"),
+            ({**PLUG, "Plug_Fit": -0.5}, "raise Plug_Fit"),
+            ({**PLUG, "Insert_Diameter": 3.6}, "ledge around the screw clearance hole"),
+            ({**PLUG, "Insert_Length": 0}, "Insert_Length"),
+            ({**PLUG, "Plug_Length": 6.5}, "ledge under the insert"),
             ({**PLUG, "Plug_Narrow_Diameter": 8}, "under Plug_Wide_Diameter"),
             ({**PLUG, "Plug_Narrow_Diameter": 5}, "wall around the screw hole"),
             ({**PLUG, "Plug_Wide_Diameter": 9}, "socket mouth"),
