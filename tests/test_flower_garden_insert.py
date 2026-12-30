@@ -30,7 +30,7 @@ POCKET_RADIUS = 4 / 2
 POCKET_WALL = 1.55
 PLUG = {"Part": '"plug"', "Screw_Diameter": 3}
 PLUG_WIDE, PLUG_NARROW, PLUG_LENGTH = 7.95, 7.4, 9
-PLUG_COLLAR, PLUG_FLARE, PLUG_DIAMETER = 14, 1.4, 14
+PLUG_COLLAR, PLUG_BORE, PLUG_FLARE, PLUG_DIAMETER = 14, 9.5, 1.5, 14
 
 _cache = {}
 
@@ -190,7 +190,7 @@ class FlowerGardenInsertTestCase(unittest.TestCase):
         self.assertAlmostEqual(size(tris)[0], PLUG_DIAMETER, delta=0.1)
         self.assertGreaterEqual(PLUG_COLLAR, PLUG_LENGTH)
         for z in (0.7, PLUG_COLLAR - 0.3):
-            radius = (BORE + PLUG_FLARE * (PLUG_COLLAR - z) / PLUG_COLLAR) / 2
+            radius = (PLUG_BORE + PLUG_FLARE * (PLUG_COLLAR - z) / PLUG_COLLAR) / 2
             self.assertFalse(contains(tris, (radius - 0.1, 0, z)), "collar bore is tight")
             self.assertTrue(contains(tris, (radius + 0.1, 0, z)), "collar bore is loose")
         self.assertTrue(contains(tris, (3, 0, PLUG_COLLAR + 0.5)), "stem seat is missing")

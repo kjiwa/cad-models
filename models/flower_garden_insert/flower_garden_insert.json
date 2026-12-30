@@ -16,7 +16,8 @@
             "Collar_Depth": "14",
             "Screw_Diameter": "3",
             "Screw_Head_Height": "3",
-            "Collar_Flare": "1.4",
+            "Collar_Fit": "0.5",
+            "Collar_Flare": "1.5",
             "Shoulder_Diameter": "14"
         }
     },
